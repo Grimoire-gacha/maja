@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>オリジナル能力麻雀 プロトタイプ</title>
+<style>
+  body { font-family: sans-serif; background: #1e5631; color: white; text-align: center; margin: 0; padding: 10px; }
+  h1 { font-size: 20px; margin: 5px 0; }
+  .lobby, .game { max-width: 900px; margin: 0 auto; }
+  .seat-box { display: inline-block; background: rgba(0,0,0,0.3); padding: 15px; margin: 10px; border-radius: 8px; width: 160px; }
+  button { padding: 8px 12px; font-size: 14px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; }
+  .btn-start { background: #f39c12; color: white; font-size: 18px; padding: 12px 30px; margin-top: 15px; }
+  .btn-skill { background: #8e44ad; color: white; margin: 5px; }
+  .btn-skill:disabled { background: #555; color: #999; cursor: not-allowed; }
+  .btn-skill.active { background: #e74c3c; box-shadow: 0 0 10px #fff; }
+  .board { display: grid; grid-template-rows: auto auto auto; gap: 10px; margin-top: 10px; }
+  .player-area { background: rgba(0,0,0,0.25); padding: 10px; border-radius: 8px; }
+  .player-area.turn { border: 2px solid #f1c40f; }
+  .hand, .discards { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 44px; margin-top: 5px; }
+  .tile { width: 32px; height: 44px; background: #fff; color: #222; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; box-shadow: 1px 2px 3px rgba(0,0,0,0.5); user-select: none; }
+  .hand .tile.clickable { cursor: pointer; }
+  .hand .tile.clickable:hover { transform: translateY(-6px); background: #fffde7; }
+  .tile.red-dora { color: #d63031; background: #ffeaa7; border: 1px solid #d63031; }
+  .tile.face-down { background: #2980b9; color: transparent; border: 1px solid #fff; }
+  .log { background: rgba(0,0,0,0.5); height: 60px; overflow-y: auto; padding: 5px; font-size: 13px; text-align: left; border-radius: 4px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🀄 能力バトル麻雀（プロトタイプ）</h1>
+
+<div id="lobby" class="lobby">
+  <p>各席の「人間 / CPU」を設定して開始してください</p>
+  <div id="seats-config"></div>
+  <button class="btn-start" onclick="startGame()">対局開始！</button>
+</div>
+
+<div id="game" class="game" style="display:none;">
+  <div id="status-bar">残り山牌: <span id="wall-count">0</span>枚</div>
+  <div class="board" id="board"></div>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+const WINDS = ["東", "南", "西", "北"];
+let seatTypes = ["人間", "CPU", "CPU", "CPU"];
+let wall = [];
+let players = [];
+let turn = 0;
+let isFaceDownMode = false;
+
+// ロビー画面の描画
+function renderLobby() {
+  const container = document.getElementById("seats-config");
+  container.innerHTML = "";
+  WINDS.forEach((w, i) => {
+    container.innerHTML += `
+      <div class="seat-box">
+        <div><strong>${w}家</strong></div>
+        <div style="margin:10px 0;">${seatTypes[i]}</div>
+        <button onclick="toggleSeat(${i})">切り替え</button>
+      </div>`;
+  });
+}
+
+function toggleSeat(i) {
+  seatTypes[i] = seatTypes[i] === "人間" ? "CPU" : "人間";
+  renderLobby();
+}
+
+// 山牌の生成（136枚）
+function createWall() {
+  const suits = ["萬", "筒", "索"];
+  let deck = [];
+  for (let s of suits) {
+    for (let n = 1; n <= 9; n++) {
+      for (let k = 0; k < 4; k++) {
+        // 赤ドラ（5の牌の1枚目）
+        let isRed = (n === 5 && k === 0);
+        deck.push({ text: n + s[0], sort: suits.indexOf(s)*10 + n, isRed: isRed });
+      }
+    }
+  }
+  const honors = ["東", "南", "西", "北", "白", "發", "中"];
+  honors.forEach((h, idx) => {
+    for (let k = 0; k < 4; k++) {
+      deck.push({ text: h, sort: 30 + idx, isRed: false });
+    }
+  });
+  return deck.sort(() => Math.random() - 0.5);
+}
+
+function addLog(msg) {
+  const log = document.getElementById("log");
+  log.innerHTML = `<div>${msg}</div>` + log.innerHTML;
+}
+
+function startGame() {
+  document.getElementById("lobby").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  wall = createWall();
+  players = WINDS.map((w, i) => ({
+    wind: w,
+    type: seatTypes[i],
+    hand: [],
+    discards: [],
+    skillFaceDown: 1, // 伏せ牌残り回数
+    skillRedDora: 1   // 赤ドラ化残り回数
+  }));
+
+  // 配牌（13枚ずつ）
+  for (let i = 0; i < 13; i++) {
+    players.forEach(p => p.hand.push(wall.pop()));
+  }
+  players.forEach(p => sortHand(p));
+  turn = 0;
+  addLog("対局を開始しました！");
+  nextTurn();
+}
+
+function sortHand(p) {
+  p.hand.sort((a, b) => a.sort - b.sort);
+}
+
+function nextTurn() {
+  if (wall.length === 0) {
+    addLog("山牌がなくなりました（流局）！リロードで再戦できます。");
+    renderBoard();
+    return;
+  }
+  isFaceDownMode = false;
+  let p = players[turn];
+  // ツモ
+  let drawn = wall.pop();
+  p.hand.push(drawn);
+  renderBoard();
+
+  if (p.type === "CPU") {
+    setTimeout(() => cpuAction(p), 600);
+  }
+}
+
+// CPUの行動（簡易思考＋たまにスキル使用）
+function cpuAction(p) {
+  // 20%の確率でスキルを使う
+  if (p.skillRedDora > 0 && Math.random() < 0.15) {
+    useRedDoraSkill(turn);
+  }
+  let useFaceDown = (p.skillFaceDown > 0 && Math.random() < 0.15);
+  if (useFaceDown) {
+    p.skillFaceDown--;
+    isFaceDownMode = true;
+    addLog(`【能力発動】${p.wind}家(CPU)が「伏せ牌」を使用！鳴き不可！`);
+  }
+
+  // 一番孤立していそうな牌（端や字牌）を優先して切る
+  let discardIdx = 0;
+  let maxScore = -1;
+  p.hand.forEach((t, idx) => {
+    let score = (t.sort >= 30) ? 10 : (t.sort % 10 === 1 || t.sort % 10 === 9) ? 5 : 1;
+    if (score > maxScore) { maxScore = score; discardIdx = idx; }
+  });
+  discardTile(turn, discardIdx);
+}
+
+function toggleFaceDownSkill() {
+  let p = players[turn];
+  if (p.skillFaceDown <= 0) return;
+  isFaceDownMode = !isFaceDownMode;
+  renderBoard();
+}
+
+function useRedDoraSkill(playerIdx) {
+  let p = players[playerIdx];
+  if (p.skillRedDora <= 0) return;
+  p.skillRedDora--;
+  // 手牌から最大3枚をランダムに赤ドラ化
+  let candidates = p.hand.filter(t => !t.isRed);
+  candidates.sort(() => Math.random() - 0.5);
+  let count = Math.min(3, candidates.length);
+  for (let i = 0; i < count; i++) {
+    candidates[i].isRed = true;
+  }
+  addLog(`🔥【能力発動】${p.wind}家が「赤ドラ錬成」を使用！手牌${count}枚が赤ドラに変化！`);
+  renderBoard();
+}
+
+function discardTile(playerIdx, tileIdx) {
+  if (playerIdx !== turn) return;
+  let p = players[playerIdx];
+  let tile = p.hand.splice(tileIdx, 1)[0];
+
+  if (isFaceDownMode && p.type === "人間") {
+    p.skillFaceDown--;
+    addLog(`🌑【能力発動】${p.wind}家が「伏せ牌」で裏向きに捨てた！（鳴き不可）`);
+  }
+  tile.faceDown = isFaceDownMode;
+  p.discards.push(tile);
+  sortHand(p);
+
+  turn = (turn + 1) % 4;
+  nextTurn();
+}
+
+function renderBoard() {
+  document.getElementById("wall-count").innerText = wall.length;
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  players.forEach((p, idx) => {
+    let isCurrent = (idx === turn);
+    let isHuman = (p.type === "人間");
+
+    let skillButtons = "";
+    if (isCurrent && isHuman) {
+      skillButtons = `
+        <div>
+          <button class="btn-skill ${isFaceDownMode ? 'active' : ''}" 
+            onclick="toggleFaceDownSkill()" ${p.skillFaceDown <= 0 ? 'disabled' : ''}>
+            🌑 伏せ牌捨てる (残${p.skillFaceDown})
+          </button>
+          <button class="btn-skill" 
+            onclick="useRedDoraSkill(${idx})" ${p.skillRedDora <= 0 ? 'disabled' : ''}>
+            🔥 手牌3枚を赤ドラ化 (残${p.skillRedDora})
+          </button>
+        </div>`;
+    }
+
+    // 手牌表示（CPUの手牌は裏向き表示）
+    let handHtml = p.hand.map((t, tIdx) => {
+      if (!isHuman) return `<div class="tile face-down"></div>`;
+      let redClass = t.isRed ? "red-dora" : "";
+      let clickAttr = isCurrent ? `class="tile clickable ${redClass}" onclick="discardTile(${idx}, ${tIdx})"` : `class="tile ${redClass}"`;
+      return `<div ${clickAttr}>${t.text}</div>`;
+    }).join("");
+
+    // 捨て牌表示
+    let discardHtml = p.discards.map(t => {
+      if (t.faceDown) return `<div class="tile face-down" title="伏せ牌（鳴き不可）"></div>`;
+      return `<div class="tile ${t.isRed ? 'red-dora' : ''}">${t.text}</div>`;
+    }).join("");
+
+    board.innerHTML += `
+      <div class="player-area ${isCurrent ? 'turn' : ''}">
+        <div><strong>${p.wind}家 (${p.type})</strong> ${isCurrent ? '◀ 手番' : ''}</div>
+        ${skillButtons}
+        <div class="hand">${handHtml}</div>
+        <div style="font-size:12px; margin-top:5px;">捨て牌（河）:</div>
+        <div class="discards">${discardHtml}</div>
+      </div>`;
+  });
+}
+
+renderLobby();
+</script>
+</body>
+</html>
