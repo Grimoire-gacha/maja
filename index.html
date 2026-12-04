@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>オリジナル能力麻雀</title>
+<link rel="icon" href="data:,">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -14,8 +15,6 @@
     overflow: hidden;
     user-select: none;
   }
-
-  /* ロビー画面 */
   .lobby {
     max-width: 700px;
     margin: 60px auto;
@@ -29,182 +28,62 @@
   button { padding: 8px 14px; font-size: 14px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; transition: 0.15s; }
   button:hover:not(:disabled) { opacity: 0.85; transform: scale(1.04); }
   .btn-start { background: #f39c12; color: white; font-size: 18px; padding: 12px 32px; margin-top: 20px; }
-
-  /* 麻雀卓全体（1画面フィット） */
-  .table {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    display: none;
-  }
-
-  /* 左上：局情報・ドラ表示 */
+  .table { position: relative; width: 100vw; height: 100vh; display: none; }
   .top-left-info {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    background: rgba(0, 0, 0, 0.65);
-    border: 1px solid #f1c40f;
-    border-radius: 8px;
-    padding: 10px 14px;
-    z-index: 20;
-    font-size: 14px;
-    line-height: 1.6;
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(0, 0, 0, 0.65); border: 1px solid #f1c40f;
+    border-radius: 8px; padding: 10px 14px; z-index: 20; font-size: 14px; line-height: 1.6;
   }
   .dora-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-
-  /* 右下：ミニ実況ログ */
   .bottom-right-log {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    width: 260px;
-    height: 110px;
-    background: rgba(0, 0, 0, 0.65);
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 11px;
-    overflow-y: auto;
-    z-index: 20;
-    line-height: 1.4;
+    position: absolute; bottom: 12px; right: 12px; width: 260px; height: 110px;
+    background: rgba(0, 0, 0, 0.65); border-radius: 6px; padding: 6px 8px;
+    font-size: 11px; overflow-y: auto; z-index: 20; line-height: 1.4;
     border: 1px solid rgba(255,255,255,0.2);
   }
-
-  /* 中央の卓エリア（河と点数表示） */
   .center-field {
-    position: absolute;
-    top: 48%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 480px;
-    height: 480px;
-    pointer-events: none;
+    position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%);
+    width: 480px; height: 480px; pointer-events: none;
   }
-
-  /* 中央の点数・風箱 */
   .center-box {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 150px;
-    height: 150px;
-    background: #111;
-    border: 3px solid #d4af37;
-    border-radius: 10px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.8);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 6px;
-    font-size: 12px;
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 150px; height: 150px; background: #111; border: 3px solid #d4af37;
+    border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; justify-content: space-between; padding: 6px; font-size: 12px;
   }
   .c-score { text-align: center; padding: 2px; border-radius: 4px; }
   .c-score.active { background: rgba(241, 196, 15, 0.35); color: #f1c40f; font-weight: bold; }
   .c-mid { display: flex; justify-content: space-between; align-items: center; }
-
-  /* 4人の捨て牌（河） */
-  .river {
-    position: absolute;
-    display: grid;
-    grid-template-columns: repeat(6, 24px);
-    gap: 2px;
-    width: 154px;
-    min-height: 96px;
-  }
+  .river { position: absolute; display: grid; grid-template-columns: repeat(6, 24px); gap: 2px; width: 154px; min-height: 96px; }
   .river-bottom { top: 325px; left: 163px; }
   .river-top    { top: 55px;  left: 163px; transform: rotate(180deg); }
   .river-right  { top: 190px; left: 315px; transform: rotate(-90deg); }
   .river-left   { top: 190px; left: 10px;  transform: rotate(90deg); }
-
-  /* 4人の手牌エリア */
-  .seat-bottom {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    z-index: 15;
-  }
-  .seat-top {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .seat-left {
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .seat-right {
-    position: absolute;
-    right: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .player-tag {
-    background: rgba(0,0,0,0.6);
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 13px;
-    margin-bottom: 4px;
-    white-space: nowrap;
-  }
+  .seat-bottom { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 15; }
+  .seat-top    { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+  .seat-left   { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+  .seat-right  { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+  .player-tag { background: rgba(0,0,0,0.6); padding: 3px 10px; border-radius: 12px; font-size: 13px; margin-bottom: 4px; white-space: nowrap; }
   .player-tag.turn { border: 1px solid #f1c40f; color: #f1c40f; }
   .riichi-badge { background: #e74c3c; color: white; padding: 1px 5px; border-radius: 3px; font-size: 11px; margin-left: 4px; }
-
   .hand-container { display: flex; align-items: center; gap: 10px; }
   .hand-row { display: flex; gap: 2px; }
   .hand-col { display: flex; flex-direction: column; gap: 1px; }
   .melds-row { display: flex; gap: 6px; border-left: 2px solid rgba(255,255,255,0.3); padding-left: 6px; }
-
-  /* 麻雀牌のデザイン */
   .tile {
-    width: 34px;
-    height: 48px;
-    background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
-    color: #111;
-    border-radius: 4px;
-    border-bottom: 3px solid #bbb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 16px;
+    width: 34px; height: 48px; background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
+    color: #111; border-radius: 4px; border-bottom: 3px solid #bbb;
+    display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px;
     box-shadow: 1px 2px 4px rgba(0,0,0,0.6);
   }
   .tile.clickable { cursor: pointer; transition: 0.1s; }
   .tile.clickable:hover { transform: translateY(-8px); background: #fffde7; }
   .tile.red-dora { color: #d63031; background: #ffeaa7; border-bottom-color: #d63031; }
   .tile.face-down { background: linear-gradient(180deg, #2980b9 0%, #1c5980 100%); color: transparent; border: 1px solid #7fb3d5; border-bottom: 3px solid #154360; }
-
-  /* 河・他家用の小さめ牌 */
   .tile.river-tile { width: 24px; height: 32px; font-size: 12px; border-bottom-width: 2px; }
   .tile.opp-top { width: 26px; height: 36px; font-size: 13px; }
   .tile.opp-side { width: 32px; height: 20px; font-size: 11px; border-bottom-width: 2px; }
-
-  /* アクション・スキルバー（自分の手牌の上） */
-  .controls-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
+  .controls-area { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 8px; }
   .action-buttons, .skill-buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .btn-skill { background: #8e44ad; color: white; font-size: 13px; padding: 6px 12px; border: 1px solid #d2b4de; }
   .btn-skill:disabled { background: rgba(0,0,0,0.5); color: #777; border-color: #444; cursor: not-allowed; }
@@ -213,15 +92,12 @@
   .btn-win { background: #e74c3c; color: white; font-size: 16px; padding: 8px 22px; animation: pulse 1s infinite; }
   .btn-pass { background: #7f8c8d; color: white; }
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.07); } 100% { transform: scale(1); } }
-
-  /* 結果モーダル */
   .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 100; }
   .modal-content { background: #144528; border: 2px solid #f1c40f; padding: 24px; border-radius: 12px; max-width: 480px; width: 90%; text-align: center; }
 </style>
 </head>
 <body>
 
-<!-- ロビー画面 -->
 <div id="lobby" class="lobby">
   <h2>🀄 オリジナル能力麻雀</h2>
   <p>各席の「人間 / CPU」を設定してください（25,000点持ち・東風戦）</p>
@@ -229,46 +105,31 @@
   <button class="btn-start" onclick="startMatch()">対局開始！</button>
 </div>
 
-<!-- 麻雀卓画面 -->
 <div id="game" class="table">
-  <!-- 左上：ドラ表示＆局情報 -->
   <div class="top-left-info">
     <div><strong id="round-label" style="color:#f1c40f; font-size:16px;">東1局</strong> (<span id="honba-count">0</span>本場)</div>
     <div>残り山牌: <strong id="wall-count">0</strong>枚</div>
-    <div class="dora-row">
-      <span>ドラ表示:</span>
-      <span id="dora-indicator"></span>
-    </div>
+    <div class="dora-row"><span>ドラ表示:</span><span id="dora-indicator"></span></div>
   </div>
 
-  <!-- 中央：4人の捨て牌（河）＆点数箱 -->
   <div class="center-field">
     <div class="river river-top" id="river-2"></div>
     <div class="river river-left" id="river-3"></div>
     <div class="river river-right" id="river-1"></div>
     <div class="river river-bottom" id="river-0"></div>
-
     <div class="center-box" id="center-box"></div>
   </div>
 
-  <!-- 対面（上） -->
   <div class="seat-top" id="seat-2"></div>
-  <!-- 上家（左） -->
   <div class="seat-left" id="seat-3"></div>
-  <!-- 下家（右） -->
   <div class="seat-right" id="seat-1"></div>
-  <!-- 自分（下） -->
   <div class="seat-bottom" id="seat-0"></div>
-
-  <!-- 右下：実況ログ -->
   <div class="bottom-right-log" id="log"></div>
 </div>
 
-<!-- 結果モーダル -->
 <div id="result-modal" class="modal" style="display:none;">
   <div class="modal-content" id="modal-content"></div>
 </div>
-
 <script>
 const WINDS = ["東", "南", "西", "北"];
 let seatTypes = ["人間", "CPU", "CPU", "CPU"];
@@ -327,260 +188,297 @@ function startMatch() {
   roundIndex = 0;
   honba = 0;
   const names = ["あなた", "CPU右", "CPU上", "CPU左"];
-players = WINDS.map((w, i) => ({
-id: i,
-name: seatTypes[i] === "人間" ? (i === 0 ? "あなた" : プレイヤー${i+1}) : names[i],
-type: seatTypes[i],
-score: 25000,
-hand: [],
-melds: [],
-discards: [],
-riichi: false,
-skillFaceDown: 1,
-skillRedDora: 1
-}));
-startRound();
+  players = WINDS.map((w, i) => ({
+    id: i,
+    name: seatTypes[i] === "人間" ? (i === 0 ? "あなた" : `プレイヤー${i+1}`) : names[i],
+    type: seatTypes[i],
+    score: 25000,
+    hand: [],
+    melds: [],
+    discards: [],
+    riichi: false,
+    skillFaceDown: 1,
+    skillRedDora: 1
+  }));
+  startRound();
 }
+
 function createWall() {
-let deck = [];
-for (let id = 0; id < 34; id++) {
-for (let k = 0; k < 4; k++) {
-let isRed = ((id === 4 || id === 13 || id === 22) && k === 0);
-deck.push({ id: id, text: getTileText(id), isRed: isRed });
+  let deck = [];
+  for (let id = 0; id < 34; id++) {
+    for (let k = 0; k < 4; k++) {
+      let isRed = ((id === 4 || id === 13 || id === 22) && k === 0);
+      deck.push({ id: id, text: getTileText(id), isRed: isRed });
+    }
+  }
+  return deck.sort(() => Math.random() - 0.5);
 }
-}
-return deck.sort(() => Math.random() - 0.5);
-}
+
 function startRound() {
-isGameOver = false;
-pendingCall = null;
-document.getElementById("result-modal").style.display = "none";
-wall = createWall();
-doraIndicator = wall.pop();
-players.forEach((p, i) => {
-p.seatWind = (i - roundIndex + 4) % 4;
-p.hand = [];
-p.melds = [];
-p.discards = [];
-p.riichi = false;
-p.skillFaceDown = 1;
-p.skillRedDora = 1;
-});
-for (let i = 0; i < 13; i++) {
-players.forEach(p => p.hand.push(wall.pop()));
+  isGameOver = false;
+  pendingCall = null;
+  document.getElementById("result-modal").style.display = "none";
+  wall = createWall();
+  doraIndicator = wall.pop();
+
+  players.forEach((p, i) => {
+    p.seatWind = (i - roundIndex + 4) % 4;
+    p.hand = [];
+    p.melds = [];
+    p.discards = [];
+    p.riichi = false;
+    p.skillFaceDown = 1;
+    p.skillRedDora = 1;
+  });
+
+  for (let i = 0; i < 13; i++) {
+    players.forEach(p => p.hand.push(wall.pop()));
+  }
+  players.forEach(p => sortHand(p));
+
+  turn = roundIndex % 4;
+  addLog(`=== 東${roundIndex + 1}局 (${honba}本場) 開始！親:${players[turn].name} ===`);
+  drawTurn();
 }
-players.forEach(p => sortHand(p));
-turn = roundIndex % 4;
-addLog(=== 東${roundIndex + 1}局 (${honba}本場) 開始！親:${players[turn].name} ===);
-drawTurn();
-}
+
 function sortHand(p) {
-p.hand.sort((a, b) => a.id - b.id || (b.isRed - a.isRed));
+  p.hand.sort((a, b) => a.id - b.id || (b.isRed - a.isRed));
 }
-// --- アガリ判定＆点数計算 ---
+
 function canWin(handTiles, meldCount) {
-let counts = Array(34).fill(0);
-handTiles.forEach(t => counts[t.id]++);
-if (meldCount === 0 && counts.filter(c => c === 2).length === 7) return true;
-let neededMelds = 4 - meldCount;
-for (let i = 0; i < 34; i++) {
-if (counts[i] >= 2) {
-counts[i] -= 2;
-if (checkMelds(counts, neededMelds)) return true;
-counts[i] += 2;
+  let counts = Array(34).fill(0);
+  handTiles.forEach(t => counts[t.id]++);
+  if (meldCount === 0 && counts.filter(c => c === 2).length === 7) return true;
+
+  let neededMelds = 4 - meldCount;
+  for (let i = 0; i < 34; i++) {
+    if (counts[i] >= 2) {
+      counts[i] -= 2;
+      if (checkMelds(counts, neededMelds)) return true;
+      counts[i] += 2;
+    }
+  }
+  return false;
 }
-}
-return false;
-}
+
 function checkMelds(counts, needed) {
-if (needed === 0) return true;
-let i = counts.findIndex(c => c > 0);
-if (i === -1) return false;
-if (counts[i] >= 3) {
-counts[i] -= 3;
-if (checkMelds(counts, needed - 1)) return true;
-counts[i] += 3;
+  if (needed === 0) return true;
+  let i = counts.findIndex(c => c > 0);
+  if (i === -1) return false;
+  if (counts[i] >= 3) {
+    counts[i] -= 3;
+    if (checkMelds(counts, needed - 1)) return true;
+    counts[i] += 3;
+  }
+  if (i < 27 && i % 9 <= 6 && counts[i+1] > 0 && counts[i+2] > 0) {
+    counts[i]--; counts[i+1]--; counts[i+2]--;
+    if (checkMelds(counts, needed - 1)) return true;
+    counts[i]++; counts[i+1]++; counts[i+2]++;
+  }
+  return false;
 }
-if (i < 27 && i % 9 <= 6 && counts[i+1] > 0 && counts[i+2] > 0) {
-counts[i]--; counts[i+1]--; counts[i+2]--;
-if (checkMelds(counts, needed - 1)) return true;
-counts[i]++; counts[i+1]++; counts[i+2]++;
-}
-return false;
-}
+
 function evaluateHand(p, winTile, isTsumo) {
-let allTiles = [...p.hand, ...(isTsumo ? [] : [winTile])];
-p.melds.forEach(m => allTiles.push(...m.tiles));
-let yaku = [];
-let han = 0;
-let isMenzen = (p.melds.length === 0);
-if (p.riichi) { yaku.push("リーチ (1翻)"); han += 1; }
-if (isTsumo && isMenzen) { yaku.push("門前清自摸和 (1翻)"); han += 1; }
-if (allTiles.every(t => t.id < 27 && t.id % 9 >= 1 && t.id % 9 <= 7)) {
-yaku.push("断幺九 (1翻)"); han += 1;
+  let allTiles = [...p.hand, ...(isTsumo ? [] : [winTile])];
+  p.melds.forEach(m => allTiles.push(...m.tiles));
+
+  let yaku = [];
+  let han = 0;
+  let isMenzen = (p.melds.length === 0);
+
+  if (p.riichi) { yaku.push("リーチ (1翻)"); han += 1; }
+  if (isTsumo && isMenzen) { yaku.push("門前清自摸和 (1翻)"); han += 1; }
+
+  if (allTiles.every(t => t.id < 27 && t.id % 9 >= 1 && t.id % 9 <= 7)) {
+    yaku.push("断幺九 (1翻)"); han += 1;
+  }
+
+  let counts = Array(34).fill(0);
+  allTiles.forEach(t => counts[t.id]++);
+  if (counts[31] >= 3) { yaku.push("役牌:白 (1翻)"); han += 1; }
+  if (counts[32] >= 3) { yaku.push("役牌:發 (1翻)"); han += 1; }
+  if (counts[33] >= 3) { yaku.push("役牌:中 (1翻)"); han += 1; }
+  if (counts[27] >= 3) { yaku.push("場風:東 (1翻)"); han += 1; }
+  if (counts[27 + p.seatWind] >= 3 && p.seatWind !== 0) { yaku.push(`自風:${WINDS[p.seatWind]} (1翻)`); han += 1; }
+
+  let handCounts = Array(34).fill(0);
+  [...p.hand, ...(isTsumo ? [] : [winTile])].forEach(t => handCounts[t.id]++);
+  if (isMenzen && handCounts.filter(c => c === 2).length === 7) {
+    yaku.push("七対子 (2翻)"); han += 2;
+  }
+
+  let suits = new Set(allTiles.filter(t => t.id < 27).map(t => Math.floor(t.id / 9)));
+  let hasHonors = allTiles.some(t => t.id >= 27);
+  if (suits.size === 1 && hasHonors) {
+    let h = isMenzen ? 3 : 2;
+    yaku.push(`混一色 (${h}翻)`); han += h;
+  } else if (suits.size === 1 && !hasHonors) {
+    let h = isMenzen ? 6 : 5;
+    yaku.push(`清一色 (${h}翻)`); han += h;
+  }
+
+  if (han === 0) return null;
+
+  let doraId = getDoraId(doraIndicator.id);
+  let doraCount = allTiles.filter(t => t.id === doraId).length;
+  let redCount = allTiles.filter(t => t.isRed).length;
+  if (doraCount > 0) { yaku.push(`ドラ (${doraCount}翻)`); han += doraCount; }
+  if (redCount > 0) { yaku.push(`赤ドラ (${redCount}翻)`); han += redCount; }
+
+  let isDealer = (p.seatWind === 0);
+  let basePoints = 1000;
+  let rankName = "1翻";
+  if (han >= 13) { basePoints = 32000; rankName = "数え役満"; }
+  else if (han >= 11) { basePoints = 24000; rankName = "三倍満"; }
+  else if (han >= 8) { basePoints = 16000; rankName = "倍満"; }
+  else if (han >= 6) { basePoints = 12000; rankName = "跳満"; }
+  else if (han === 5) { basePoints = 8000; rankName = "満貫"; }
+  else if (han === 4) { basePoints = 7700; rankName = "4翻"; }
+  else if (han === 3) { basePoints = 3900; rankName = "3翻"; }
+  else if (han === 2) { basePoints = 2000; rankName = "2翻"; }
+
+  if (isDealer) basePoints = Math.ceil((basePoints * 1.5) / 100) * 100;
+  basePoints += honba * 300;
+
+  return { yaku, han, points: basePoints, rankName };
 }
-let counts = Array(34).fill(0);
-allTiles.forEach(t => counts[t.id]++);
-if (counts[31] >= 3) { yaku.push("役牌:白 (1翻)"); han += 1; }
-if (counts[32] >= 3) { yaku.push("役牌:發 (1翻)"); han += 1; }
-if (counts[33] >= 3) { yaku.push("役牌:中 (1翻)"); han += 1; }
-if (counts[27] >= 3) { yaku.push("場風:東 (1翻)"); han += 1; }
-if (counts[27 + p.seatWind] >= 3 && p.seatWind !== 0) { yaku.push(自風:${WINDS[p.seatWind]} (1翻)); han += 1; }
-let handCounts = Array(34).fill(0);
-[...p.hand, ...(isTsumo ? [] : [winTile])].forEach(t => handCounts[t.id]++);
-if (isMenzen && handCounts.filter(c => c === 2).length === 7) {
-yaku.push("七対子 (2翻)"); han += 2;
-}
-let suits = new Set(allTiles.filter(t => t.id < 27).map(t => Math.floor(t.id / 9)));
-let hasHonors = allTiles.some(t => t.id >= 27);
-if (suits.size === 1 && hasHonors) {
-let h = isMenzen ? 3 : 2;
-yaku.push(混一色 (${h}翻)); han += h;
-} else if (suits.size === 1 && !hasHonors) {
-let h = isMenzen ? 6 : 5;
-yaku.push(清一色 (${h}翻)); han += h;
-}
-if (han === 0) return null;
-let doraId = getDoraId(doraIndicator.id);
-let doraCount = allTiles.filter(t => t.id === doraId).length;
-let redCount = allTiles.filter(t => t.isRed).length;
-if (doraCount > 0) { yaku.push(ドラ (${doraCount}翻)); han += doraCount; }
-if (redCount > 0) { yaku.push(赤ドラ (${redCount}翻)); han += redCount; }
-let isDealer = (p.seatWind === 0);
-let basePoints = 1000;
-let rankName = "1翻";
-if (han >= 13) { basePoints = 32000; rankName = "数え役満"; }
-else if (han >= 11) { basePoints = 24000; rankName = "三倍満"; }
-else if (han >= 8) { basePoints = 16000; rankName = "倍満"; }
-else if (han >= 6) { basePoints = 12000; rankName = "跳満"; }
-else if (han === 5) { basePoints = 8000; rankName = "満貫"; }
-else if (han === 4) { basePoints = 7700; rankName = "4翻"; }
-else if (han === 3) { basePoints = 3900; rankName = "3翻"; }
-else if (han === 2) { basePoints = 2000; rankName = "2翻"; }
-if (isDealer) basePoints = Math.ceil((basePoints * 1.5) / 100) * 100;
-basePoints += honba * 300;
-return { yaku, han, points: basePoints, rankName };
-}
-// --- ターン進行 ---
+
 function drawTurn() {
-if (isGameOver) return;
-if (wall.length === 0) {
-endRoundDraw();
-return;
+  if (isGameOver) return;
+  if (wall.length === 0) {
+    endRoundDraw();
+    return;
+  }
+
+  isFaceDownMode = false;
+  let p = players[turn];
+  let drawn = wall.pop();
+  p.hand.push(drawn);
+
+  let winResult = canWin(p.hand, p.melds.length) ? evaluateHand(p, drawn, true) : null;
+  let canRiichi = (!p.riichi && p.melds.length === 0 && p.score >= 1000 && checkTenpaiAfterDiscard(p));
+
+  renderTable(winResult, canRiichi);
+
+  if (p.type === "CPU") {
+    setTimeout(() => {
+      if (winResult) {
+        declareWin(turn, null, true, winResult);
+        return;
+      }
+      if (canRiichi) {
+        p.riichi = true;
+        p.score -= 1000;
+        addLog(`⚡ ${p.name} がリーチ宣言！`);
+      }
+      cpuDiscard(p);
+    }, 550);
+  }
 }
-isFaceDownMode = false;
-let p = players[turn];
-let drawn = wall.pop();
-p.hand.push(drawn);
-let winResult = canWin(p.hand, p.melds.length) ? evaluateHand(p, drawn, true) : null;
-let canRiichi = (!p.riichi && p.melds.length === 0 && p.score >= 1000 && checkTenpaiAfterDiscard(p));
-renderTable(winResult, canRiichi);
-if (p.type === "CPU") {
-setTimeout(() => {
-if (winResult) {
-declareWin(turn, null, true, winResult);
-return;
-}
-if (canRiichi) {
-p.riichi = true;
-p.score -= 1000;
-addLog(⚡ ${p.name} がリーチ宣言！);
-}
-cpuDiscard(p);
-}, 550);
-}
-}
+
 function checkTenpaiAfterDiscard(p) {
-for (let i = 0; i < p.hand.length; i++) {
-let testHand = p.hand.filter((_, idx) => idx !== i);
-for (let id = 0; id < 34; id++) {
-if (canWin([...testHand, { id }], p.melds.length)) return true;
+  for (let i = 0; i < p.hand.length; i++) {
+    let testHand = p.hand.filter((_, idx) => idx !== i);
+    for (let id = 0; id < 34; id++) {
+      if (canWin([...testHand, { id }], p.melds.length)) return true;
+    }
+  }
+  return false;
 }
-}
-return false;
-}
+
 function cpuDiscard(p) {
-if (p.riichi) {
-discardTile(turn, p.hand.length - 1);
-return;
+  if (p.riichi) {
+    discardTile(turn, p.hand.length - 1);
+    return;
+  }
+  if (p.skillRedDora > 0 && Math.random() < 0.15) {
+    useRedDoraSkill(turn);
+  }
+  if (p.skillFaceDown > 0 && Math.random() < 0.15) {
+    p.skillFaceDown--;
+    isFaceDownMode = true;
+    addLog(`🌑【能力】${p.name}が「伏せ牌」を使用！鳴き・ロン不可！`);
+  }
+
+  let counts = Array(34).fill(0);
+  p.hand.forEach(t => counts[t.id]++);
+  let bestIdx = 0;
+  let maxScore = -999;
+
+  p.hand.forEach((t, idx) => {
+    let score = 0;
+    if (counts[t.id] >= 2) score -= 20;
+    if (t.id < 27) {
+      let num = t.id % 9;
+      if (num > 0 && counts[t.id - 1] > 0) score -= 15;
+      if (num < 8 && counts[t.id + 1] > 0) score -= 15;
+      if (num === 0 || num === 8) score += 5;
+    } else {
+      score += 10;
+    }
+    if (t.isRed) score -= 10;
+    if (score > maxScore) { maxScore = score; bestIdx = idx; }
+  });
+
+  discardTile(turn, bestIdx);
 }
-if (p.skillRedDora > 0 && Math.random() < 0.15) {
-useRedDoraSkill(turn);
-}
-if (p.skillFaceDown > 0 && Math.random() < 0.15) {
-p.skillFaceDown--;
-isFaceDownMode = true;
-addLog(🌑【能力】${p.name}が「伏せ牌」を使用！鳴き・ロン不可！);
-}
-let counts = Array(34).fill(0);
-p.hand.forEach(t => counts[t.id]++);
-let bestIdx = 0;
-let maxScore = -999;
-p.hand.forEach((t, idx) => {
-let score = 0;
-if (counts[t.id] >= 2) score -= 20;
-if (t.id < 27) {
-let num = t.id % 9;
-if (num > 0 && counts[t.id - 1] > 0) score -= 15;
-if (num < 8 && counts[t.id + 1] > 0) score -= 15;
-if (num === 0 || num === 8) score += 5;
-} else {
-score += 10;
-}
-if (t.isRed) score -= 10;
-if (score > maxScore) { maxScore = score; bestIdx = idx; }
-});
-discardTile(turn, bestIdx);
-}
+
 function toggleFaceDownSkill() {
-let p = players[turn];
-if (p.skillFaceDown <= 0 || p.riichi) return;
-isFaceDownMode = !isFaceDownMode;
-renderTable();
+  let p = players[turn];
+  if (p.skillFaceDown <= 0 || p.riichi) return;
+  isFaceDownMode = !isFaceDownMode;
+  renderTable();
 }
+
 function useRedDoraSkill(playerIdx) {
-let p = players[playerIdx];
-if (p.skillRedDora <= 0) return;
-p.skillRedDora--;
-let candidates = p.hand.filter(t => !t.isRed);
-candidates.sort(() => Math.random() - 0.5);
-let count = Math.min(3, candidates.length);
-for (let i = 0; i < count; i++) candidates[i].isRed = true;
-addLog(🔥【能力】${p.name}が「赤ドラ錬成」を使用！手牌${count}枚が赤ドラ化！);
-renderTable();
+  let p = players[playerIdx];
+  if (p.skillRedDora <= 0) return;
+  p.skillRedDora--;
+  let candidates = p.hand.filter(t => !t.isRed);
+  candidates.sort(() => Math.random() - 0.5);
+  let count = Math.min(3, candidates.length);
+  for (let i = 0; i < count; i++) candidates[i].isRed = true;
+  addLog(`🔥【能力】${p.name}が「赤ドラ錬成」を使用！手牌${count}枚が赤ドラ化！`);
+  renderTable();
 }
+
 function declareRiichi() {
-let p = players[turn];
-if (p.riichi || p.melds.length > 0 || p.score < 1000) return;
-p.riichi = true;
-p.score -= 1000;
-addLog(⚡ ${p.name} がリーチを宣言！牌を1枚切ってください);
-renderTable();
+  let p = players[turn];
+  if (p.riichi || p.melds.length > 0 || p.score < 1000) return;
+  p.riichi = true;
+  p.score -= 1000;
+  addLog(`⚡ ${p.name} がリーチを宣言！牌を1枚切ってください`);
+  renderTable();
 }
+
 function discardTile(playerIdx, tileIdx) {
-if (playerIdx !== turn || pendingCall) return;
-let p = players[playerIdx];
-let tile = p.hand.splice(tileIdx, 1)[0];
-if (isFaceDownMode && p.type === "人間") {
-p.skillFaceDown--;
-addLog(🌑【能力】${p.name}が「伏せ牌」で裏向きに捨てた！（鳴き・ロン不可）);
+  if (playerIdx !== turn || pendingCall) return;
+  let p = players[playerIdx];
+  let tile = p.hand.splice(tileIdx, 1)[0];
+
+  if (isFaceDownMode && p.type === "人間") {
+    p.skillFaceDown--;
+    addLog(`🌑【能力】${p.name}が「伏せ牌」で裏向きに捨てた！（鳴き・ロン不可）`);
+  }
+  tile.faceDown = isFaceDownMode;
+  p.discards.push(tile);
+  sortHand(p);
+
+  if (tile.faceDown) {
+    turn = (turn + 1) % 4;
+    drawTurn();
+    return;
+  }
+  checkCallsAndRon(playerIdx, tile);
 }
-tile.faceDown = isFaceDownMode;
-p.discards.push(tile);
-sortHand(p);
-if (tile.faceDown) {
-turn = (turn + 1) % 4;
-drawTurn();
-return;
-}
-checkCallsAndRon(playerIdx, tile);
-}
+
 function checkCallsAndRon(discarderIdx, tile) {
-let options = [];
-for (let offset = 1; offset <= 3; offset++) {
-let idx = (discarderIdx + offset) % 4;
-let p = players[idx];
-if (canWin([...p.hand, tile], p.melds.length)) {
+  let options = [];
+  for (let offset = 1; offset <= 3; offset++) {
+    let idx = (discarderIdx + offset) % 4;
+    let p = players[idx];
+
+    if (canWin([...p.hand, tile], p.melds.length)) {
 let res = evaluateHand(p, tile, false);
 if (res) options.push({ playerIdx: idx, type: "RON", res });
 }
@@ -705,18 +603,15 @@ return;
 }
 startRound();
 }
-// --- 麻雀卓の描画 ---
 function renderTable(winResult = null, canRiichi = false) {
 document.getElementById("round-label").innerText = 東${roundIndex + 1}局;
 document.getElementById("honba-count").innerText = honba;
 document.getElementById("wall-count").innerText = wall.length;
 document.getElementById("dora-indicator").innerHTML = doraIndicator
 ? <span class="tile river-tile ${doraIndicator.isRed ? 'red-dora' : ''}">${doraIndicator.text}</span> : "";
-// 中央の点数箱
 const cBox = document.getElementById("center-box");
 const isTurn = (i) => (turn === i && !pendingCall);
 cBox.innerHTML = <div class="c-score ${isTurn(2) ? 'active' : ''}">${WINDS[players[2].seatWind]} ${players[2].score}</div> <div class="c-mid"> <div class="c-score ${isTurn(3) ? 'active' : ''}">${WINDS[players[3].seatWind]}<br>${players[3].score}</div> <div class="c-score ${isTurn(1) ? 'active' : ''}">${WINDS[players[1].seatWind]}<br>${players[1].score}</div> </div> <div class="c-score ${isTurn(0) ? 'active' : ''}">${WINDS[players[0].seatWind]} ${players[0].score}</div>;
-// 4人の河（捨て牌）描画
 players.forEach((p, idx) => {
 const riverEl = document.getElementById(river-${idx});
 riverEl.innerHTML = p.discards.map(t => {
@@ -724,7 +619,6 @@ if (t.faceDown) return <div class="tile river-tile face-down" title="伏せ牌">
 return <div class="tile river-tile ${t.isRed ? 'red-dora' : ''}">${t.text}</div>;
 }).join("");
 });
-// 対面(2)・左(3)・右(1)の手牌描画
 [1, 2, 3].forEach(idx => {
 const p = players[idx];
 const seatEl = document.getElementById(seat-${idx});
@@ -744,7 +638,6 @@ m.tiles.map(t => <div class="tile ${tileClass} ${t.isRed ? 'red-dora' : ''}">${t
 ).join("");
 seatEl.innerHTML = <div class="player-tag ${isTurn(idx) ? 'turn' : ''}"> ${WINDS[p.seatWind]}:${p.name} ${p.riichi ? '<span class="riichi-badge">リーチ</span>' : ''} </div> <div class="hand-container" style="flex-direction:${isSide ? 'column' : 'row'}"> <div class="${rowClass}">${handHtml}</div> ${meldsHtml ?${meldsHtml}: ""} </div>;
 });
-// 自分（下：seat-0）の描画（コントロールボタン＋手牌）
 const me = players[0];
 const mySeatEl = document.getElementById("seat-0");
 let actionHtml = "";
