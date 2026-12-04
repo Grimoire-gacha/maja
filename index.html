@@ -92,171 +92,261 @@ const CH=[
   {id:"gou",n:"⚡ ゴウ",sk:"⚡ 剛腕ツモ",d:"山牌から有効牌を引き寄せる"}
 ];
 let cfg=[{t:"人間",c:0},{t:"CPU",c:1},{t:"CPU",c:2},{t:"CPU",c:3}];
-let ps=[],wall=[],dInd=null,dOff=0,rIdx=0,hon=0,kyo=0,turn=0,fDown=false,pend=null,over=false,wCache=null;
+let ps=[],wall=[],dInd=null,dOff=0,rIdx=0,hon=0,kyo=0,turn=0;
+let fDown=false,pend=null,over=false,wCache=null;
 
 function snd(t){
   try{
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-    if(!window._c)window._c=new C();if(window._c.state==="suspended")window._c.resume();
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    if(!window._c)window._c=new C();
+    if(window._c.state==="suspended")window._c.resume();
     const o=window._c.createOscillator(),g=window._c.createGain(),n=window._c.currentTime;
     o.connect(g);g.connect(window._c.destination);
     o.frequency.setValueAtTime(t==="win"?660:t==="skill"?480:t==="call"?400:160,n);
-    g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.01,n+.15);
+    g.gain.setValueAtTime(.2,n);
+    g.gain.exponentialRampToValueAtTime(.01,n+.15);
     o.start(n);o.stop(n+.15);
   }catch(e){}
 }
-function cut(t){const e=document.getElementById("cutin");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",1000);}
+
+function cut(t){
+  const e=document.getElementById("cutin");
+  e.innerText=t;
+  e.style.display="block";
+  setTimeout(()=>{e.style.display="none";},1000);
+}
 
 function svg(id,r){
-  const kn=["一","二","三","四","五","六","七","八","九"],hn=["東","南","西","北","白","發","中"];
+  const kn=["一","二","三","四","五","六","七","八","九"];
+  const hn=["東","南","西","北","白","發","中"];
   const rc="#d63031",bc="#1b4f72",gc="#1e8449";
-  if(id<9)return'<svg viewBox="0 0 60 80"><text x="30" y="34" text-anchor="middle" font-size="30" font-weight="900" fill="'+(r?rc:bc)+'" font-family="serif">'+kn[id]+'</text><text x="30" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="'+rc+'" font-family="serif">萬</text></svg>';
+  if(id<9){
+    return '<svg viewBox="0 0 60 80"><text x="30" y="34" text-anchor="middle" font-size="30" font-weight="900" fill="'+(r?rc:bc)+'" font-family="serif">'+kn[id]+'</text><text x="30" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="'+rc+'" font-family="serif">萬</text></svg>';
+  }
   if(id<18){
     let n=id-8,c=r?rc:bc,out="";
     for(let i=0;i<n;i++){
-      let x=n<=3?30:(i%2===0?20:40),row=n<=3?i:Math.floor(i/2),rows=n<=3?n:Math.ceil(n/2);
-      let y=14+row*(52/rows)+(26/rows),rad=n===1?16:n<=4?9:7;
+      let x=n<=3?30:(i%2===0?20:40);
+      let row=n<=3?i:Math.floor(i/2);
+      let rows=n<=3?n:Math.ceil(n/2);
+      let y=14+row*(52/rows)+(26/rows);
+      let rad=n===1?16:n<=4?9:7;
       out+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+(i%2?gc:c)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(rad*.35)+'" fill="#fff"/>';
     }
-    return'<svg viewBox="0 0 60 80">'+out+'</svg>';
+    return '<svg viewBox="0 0 60 80">'+out+'</svg>';
   }
   if(id<27){
     let n=id-17,c=r?rc:gc,out="";
-    if(n===1)return'<svg viewBox="0 0 60 80"><circle cx="30" cy="42" r="18" fill="'+c+'"/><text x="30" y="48" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">鳥</text></svg>';
+    if(n===1){
+      return '<svg viewBox="0 0 60 80"><circle cx="30" cy="42" r="18" fill="'+c+'"/><text x="30" y="48" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">鳥</text></svg>';
+    }
     for(let i=0;i<n;i++){
-      let x=n<=3?30:(i%2===0?20:40),row=n<=3?i:Math.floor(i/2),rows=n<=3?n:Math.ceil(n/2);
+      let x=n<=3?30:(i%2===0?20:40);
+      let row=n<=3?i:Math.floor(i/2);
+      let rows=n<=3?n:Math.ceil(n/2);
       let h=52/rows-4,y=13+row*(52/rows);
       out+='<rect x="'+(x-5)+'" y="'+y+'" width="10" height="'+h+'" rx="3" fill="'+(r?rc:c)+'"/>';
     }
-    return'<svg viewBox="0 0 60 80">'+out+'</svg>';
+    return '<svg viewBox="0 0 60 80">'+out+'</svg>';
   }
   let hi=id-27;
-  if(hi===4)return'<svg viewBox="0 0 60 80"><rect x="10" y="10" width="40" height="60" rx="4" fill="none" stroke="'+bc+'" stroke-width="4"/></svg>';
-return'<text x="30" y="54" text-anchor="middle" font-size="44" font-weight="900" fill="'+(hi===5?gc:hi===6?rc:"#111")+'" font-family="serif">'+hn[hi]+'';
+  if(hi===4){
+    return '<svg viewBox="0 0 60 80"><rect x="10" y="10" width="40" height="60" rx="4" fill="none" stroke="'+bc+'" stroke-width="4"/></svg>';
+  }
+  return '<svg viewBox="0 0 60 80"><text x="30" y="54" text-anchor="middle" font-size="44" font-weight="900" fill="'+(hi===5?gc:hi===6?rc:"#111")+'" font-family="serif">'+hn[hi]+'</text></svg>';
 }
-function txt(id){return id<9?(id+1)+"萬":id<18?(id-8)+"筒":id<27?(id-17)+"索":["東","南","西","北","白","發","中"][id-27];}
-function dora(i){return i<9?(i+1)%9:i<18?9+((i-8)%9):i<27?18+((i-17)%9):i<31?27+((i-26)%4):31+((i-30)%3);}
+
+function txt(id){
+  if(id<9)return (id+1)+"萬";
+  if(id<18)return (id-8)+"筒";
+  if(id<27)return (id-17)+"索";
+  return ["東","南","西","北","白","發","中"][id-27];
+}
+
+function dora(i){
+  if(i<9)return (i+1)%9;
+  if(i<18)return 9+((i-8)%9);
+  if(i<27)return 18+((i-17)%9);
+  if(i<31)return 27+((i-26)%4);
+  return 31+((i-30)%3);
+}
+
 function rLobby(){
-const pos=["あなた（下）","下家（右）","対面（上）","上家（左）"];
-document.getElementById("scfg").innerHTML=cfg.map((v,i)=>{
-let op=CH.map((ch,ci)=>'<option value="'+ci+'" '+(v.c===ci?'selected':'')+'>'+ch.n+'').join("");
-let tb=i===0?'人間（固定）':''+v.t+'';
-return''+pos[i]+''+tb+''+op+'【'+CH[v.c].sk+'】
-'+CH[v.c].d+'';
-}).join("");
+  const pos=["あなた（下）","下家（右）","対面（上）","上家（左）"];
+  document.getElementById("scfg").innerHTML=cfg.map((v,i)=>{
+    let op=CH.map((ch,ci)=>'<option value="'+ci+'" '+(v.c===ci?'selected':'')+'>'+ch.n+'</option>').join("");
+    let tb=i===0
+      ?'<div style="padding:6px;background:#d4af37;color:#111;border-radius:5px;font-weight:bold;margin-top:6px;">人間（固定）</div>'
+      :'<button onclick="ct('+i+')" style="background:#34495e;color:#fff;">'+v.t+'</button>';
+    return '<div class="card"><strong>'+pos[i]+'</strong>'+tb+'<select onchange="cc('+i+',this.value)">'+op+'</select><div class="desc">【'+CH[v.c].sk+'】<br>'+CH[v.c].d+'</div></div>';
+  }).join("");
 }
+
 function ct(i){cfg[i].t=cfg[i].t==="CPU"?"人間":"CPU";rLobby();}
 function cc(i,v){cfg[i].c=Number(v);rLobby();}
-function log(m){const e=document.getElementById("log");e.innerHTML=""+m+""+e.innerHTML;}
+function log(m){const e=document.getElementById("log");e.innerHTML="<div>"+m+"</div>"+e.innerHTML;}
+
 function start(){
-document.getElementById("lobby").style.display="none";document.getElementById("game").style.display="block";
-rIdx=0;hon=0;kyo=0;dOff=Math.floor(Math.random()*4);
-ps=cfg.map((v,i)=>({id:i,ch:CH[v.c],t:v.t,n:(i===0?"あなた":v.t+i)+"("+CH[v.c].n.split(" ")[1]+")",sc:25000,h:[],m:[],d:[],ri:false,sk:1,see:false}));
-round();
+  document.getElementById("lobby").style.display="none";
+  document.getElementById("game").style.display="block";
+  rIdx=0;hon=0;kyo=0;dOff=Math.floor(Math.random()*4);
+  ps=cfg.map((v,i)=>({
+    id:i,ch:CH[v.c],t:v.t,
+    n:(i===0?"あなた":v.t+i)+"("+CH[v.c].n.split(" ")[1]+")",
+    sc:25000,h:[],m:[],d:[],ri:false,sk:1,see:false
+  }));
+  round();
 }
 document.getElementById("bstart").addEventListener("click",start);
+
 function round(){
-over=false;pend=null;wCache=null;
-document.getElementById("modal").style.display="none";document.getElementById("guide").style.display="none";
-wall=[];for(let id=0;id<34;id++)for(let k=0;k<4;k++)wall.push({id:id,r:((id===4||id===13||id===22)&&k===0)});
-wall.sort(()=>Math.random()-.5);dInd=wall.pop();
-let dl=(dOff+rIdx)%4;
-ps.forEach((p,i)=>{p.sw=(i-dl+4)%4;p.h=[];p.m=[];p.d=[];p.ri=false;p.sk=1;p.see=false;});
-for(let k=0;k<13;k++)ps.forEach(p=>p.h.push(wall.pop()));
-ps.forEach(p=>p.h.sort((a,b)=>a.id-b.id||(b.r-a.r)));
-turn=dl;log("=== 東"+(rIdx+1)+"局("+hon+"本場) 親:"+ps[turn].n+" ===");draw();
+  over=false;pend=null;wCache=null;
+  document.getElementById("modal").style.display="none";
+  document.getElementById("guide").style.display="none";
+  wall=[];
+  for(let id=0;id<34;id++){
+    for(let k=0;k<4;k++)wall.push({id:id,r:((id===4||id===13||id===22)&&k===0)});
+  }
+  wall.sort(()=>Math.random()-.5);
+  dInd=wall.pop();
+  let dl=(dOff+rIdx)%4;
+  ps.forEach((p,i)=>{p.sw=(i-dl+4)%4;p.h=[];p.m=[];p.d=[];p.ri=false;p.sk=1;p.see=false;});
+  for(let k=0;k<13;k++)ps.forEach(p=>p.h.push(wall.pop()));
+  ps.forEach(p=>p.h.sort((a,b)=>a.id-b.id||(b.r-a.r)));
+  turn=dl;
+  log("=== 東"+(rIdx+1)+"局("+hon+"本場) 親:"+ps[turn].n+" ===");
+  draw();
 }
+
 function winQ(h,m){
-let c=Array(34).fill(0);h.forEach(t=>c[t.id]++);
-if(m===0&&c.filter(x=>x===2).length===7)return true;
-for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;if(meldQ(c,4-m))return true;c[i]+=2;}
-return false;
+  let c=Array(34).fill(0);h.forEach(t=>c[t.id]++);
+  if(m===0&&c.filter(x=>x===2).length===7)return true;
+  for(let i=0;i<34;i++){
+    if(c[i]>=2){c[i]-=2;if(meldQ(c,4-m))return true;c[i]+=2;}
+  }
+  return false;
 }
+
 function meldQ(c,n){
-if(n===0)return true;let i=c.findIndex(x=>x>0);if(i===-1)return false;
-if(c[i]>=3){c[i]-=3;if(meldQ(c,n-1))return true;c[i]+=3;}
-if(i<27&&i%9<=6&&c[i+1]>0&&c[i+2]>0){c[i]--;c[i+1]--;c[i+2]--;if(meldQ(c,n-1))return true;c[i]++;c[i+1]++;c[i+2]++;}
-return false;
+  if(n===0)return true;
+  let i=c.findIndex(x=>x>0);if(i===-1)return false;
+  if(c[i]>=3){c[i]-=3;if(meldQ(c,n-1))return true;c[i]+=3;}
+  if(i<27&&i%9<=6&&c[i+1]>0&&c[i+2]>0){
+    c[i]--;c[i+1]--;c[i+2]--;
+    if(meldQ(c,n-1))return true;
+    c[i]++;c[i+1]++;c[i+2]++;
+  }
+  return false;
 }
+
 function waits(h,m){
-let w=[];for(let id=0;id<34;id++)if(winQ([...h,{id}],m))w.push({id,rem:wall.filter(t=>t.id===id).length});
-return w;
+  let w=[];
+  for(let id=0;id<34;id++){
+    if(winQ([...h,{id}],m))w.push({id,rem:wall.filter(t=>t.id===id).length});
+  }
+  return w;
 }
+
 function evalH(p,w,ts){
-let all=[...p.h,...(ts?[]:[w])];p.m.forEach(m=>all.push(...m.t));
-let y=[],han=0,men=(p.m.length===0);
-if(p.ri){y.push("リーチ(1翻)");han++;}if(ts&&men){y.push("ツモ(1翻)");han++;}
-if(all.every(t=>t.id<27&&t.id%9>=1&&t.id%9<=7)){y.push("タンヤオ(1翻)");han++;}
-let c=Array(34).fill(0);all.forEach(t=>c[t.id]++);
-if(c[31]>=3){y.push("白(1翻)");han++;}if(c[32]>=3){y.push("發(1翻)");han++;}if(c[33]>=3){y.push("中(1翻)");han++;}
-if(c[27]>=3){y.push("場風:東(1翻)");han++;}if(c[27+p.sw]>=3&&p.sw!==0){y.push("自風(1翻)");han++;}
-let hc=Array(34).fill(0);[...p.h,...(ts?[]:[w])].forEach(t=>hc[t.id]++);
-if(men&&hc.filter(x=>x===2).length===7){y.push("七対子(2翻)");han+=2;}
-let s=new Set(all.filter(t=>t.id<27).map(t=>Math.floor(t.id/9))),honF=all.some(t=>t.id>=27);
-if(s.size===1&&honF){let h=men?3:2;y.push("混一色("+h+"翻)");han+=h;}
-else if(s.size===1&&!honF){let h=men?6:5;y.push("清一色("+h+"翻)");han+=h;}
-if(han===0)return null;
-let di=dora(dInd.id),dc=all.filter(t=>t.id===di).length,rc=all.filter(t=>t.r).length;
-if(dc>0){y.push("ドラ("+dc+"翻)");han+=dc;}if(rc>0){y.push("赤ドラ("+rc+"翻)");han+=rc;}
-let b=han>=13?32000:han>=11?24000:han>=8?16000:han>=6?12000:han===5?8000:han===4?7700:han===3?3900:han===2?2000:1000;
-let rk=han>=13?"役満":han>=11?"三倍満":han>=8?"倍満":han>=6?"跳満":han===5?"満貫":han+"翻";
-if(p.sw===0)b=Math.ceil((b1.5)/100)100;b+=hon300;
-return{y:y,han:han,pt:b,rk:rk};
+  let all=[...p.h,...(ts?[]:[w])];
+  p.m.forEach(m=>all.push(...m.t));
+  let y=[],han=0,men=(p.m.length===0);
+  if(p.ri){y.push("リーチ(1翻)");han++;}
+  if(ts&&men){y.push("ツモ(1翻)");han++;}
+  if(all.every(t=>t.id<27&&t.id%9>=1&&t.id%9<=7)){y.push("タンヤオ(1翻)");han++;}
+  let c=Array(34).fill(0);all.forEach(t=>c[t.id]++);
+  if(c[31]>=3){y.push("白(1翻)");han++;}
+  if(c[32]>=3){y.push("發(1翻)");han++;}
+  if(c[33]>=3){y.push("中(1翻)");han++;}
+  if(c[27]>=3){y.push("場風:東(1翻)");han++;}
+  if(c[27+p.sw]>=3&&p.sw!==0){y.push("自風(1翻)");han++;}
+  let hc=Array(34).fill(0);[...p.h,...(ts?[]:[w])].forEach(t=>hc[t.id]++);
+  if(men&&hc.filter(x=>x===2).length===7){y.push("七対子(2翻)");han+=2;}
+  let s=new Set(all.filter(t=>t.id<27).map(t=>Math.floor(t.id/9))),honF=all.some(t=>t.id>=27);
+  if(s.size===1&&honF){let h=men?3:2;y.push("混一色("+h+"翻)");han+=h;}
+  else if(s.size===1&&!honF){let h=men?6:5;y.push("清一色("+h+"翻)");han+=h;}
+  if(han===0)return null;
+  let di=dora(dInd.id),dc=all.filter(t=>t.id===di).length,rc=all.filter(t=>t.r).length;
+  if(dc>0){y.push("ドラ("+dc+"翻)");han+=dc;}
+  if(rc>0){y.push("赤ドラ("+rc+"翻)");han+=rc;}
+  let b=han>=13?32000:han>=11?24000:han>=8?16000:han>=6?12000:han===5?8000:han===4?7700:han===3?3900:han===2?2000:1000;
+  let rk=han>=13?"役満":han>=11?"三倍満":han>=8?"倍満":han>=6?"跳満":han===5?"満貫":han+"翻";
+  if(p.sw===0)b=Math.ceil((b*1.5)/100)*100;
+  b+=hon*300;
+  return{y:y,han:han,pt:b,rk:rk};
 }
+
 function draw(){
-if(over)return;if(wall.length===0){endD();return;}
-fDown=false;let p=ps[turn];p.see=false;let d=wall.pop();p.h.push(d);
-wCache=winQ(p.h,p.m.length)?evalH(p,d,true):null;
-let cr=(!p.ri&&p.m.length===0&&p.sc>=1000&&p.h.some((,i)=>waits(p.h.filter((__,x)=>x!==i),0).length>0));
-render(wCache,cr);
-if(p.t==="CPU")setTimeout(()=>{
-if(wCache){win(turn,null,true,wCache);return;}
-if(cr){p.ri=true;p.sc-=1000;kyo++;p.rn=true;snd("call");cut("リーチ！");log("⚡ "+p.n+" リーチ！");}
-cpu(p);
-},550);
+  if(over)return;
+  if(wall.length===0){endD();return;}
+  fDown=false;let p=ps[turn];p.see=false;
+  let d=wall.pop();p.h.push(d);
+  wCache=winQ(p.h,p.m.length)?evalH(p,d,true):null;
+  let cr=(!p.ri&&p.m.length===0&&p.sc>=1000&&p.h.some((_,i)=>waits(p.h.filter((__,x)=>x!==i),0).length>0));
+  render(wCache,cr);
+  if(p.t==="CPU")setTimeout(()=>{
+    if(wCache){win(turn,null,true,wCache);return;}
+    if(cr){p.ri=true;p.sc-=1000;kyo++;p.rn=true;snd("call");cut("リーチ！");log("⚡ "+p.n+" リーチ！");}
+    cpu(p);
+  },550);
 }
+
 function skill(i){
-let p=ps[i];if(p.sk<=0||p.ri)return;
-if(p.ch.id==="kuroe"){fDown=!fDown;render();return;}
-p.sk--;snd("skill");cut(p.ch.sk+"！");
-if(p.ch.id==="akane"){let c=p.h.filter(t=>!t.r).sort(()=>Math.random()-.5);for(let k=0;k<Math.min(3,c.length);k++)c[k].r=true;log("🔥【"+p.n+"】赤ドラ錬成！");}
-else if(p.ch.id==="shiori"){p.see=true;log("👁️【"+p.n+"】千里眼発動！");}
-else if(p.ch.id==="gou"){
-let ids=new Set(p.h.map(t=>t.id)),wi=wall.findIndex(t=>ids.has(t.id)||ids.has(t.id-1)||ids.has(t.id+1));
-if(wi!==-1){let g=wall.splice(wi,1)[0],old=p.h.pop();wall.unshift(old);p.h.push(g);}
-log("⚡【"+p.n+"】剛腕ツモ発動！");
-}render();
+  let p=ps[i];if(p.sk<=0||p.ri)return;
+  if(p.ch.id==="kuroe"){fDown=!fDown;render();return;}
+  p.sk--;snd("skill");cut(p.ch.sk+"！");
+  if(p.ch.id==="akane"){
+    let c=p.h.filter(t=>!t.r).sort(()=>Math.random()-.5);
+    for(let k=0;k<Math.min(3,c.length);k++)c[k].r=true;
+    log("🔥【"+p.n+"】赤ドラ錬成！");
+  }else if(p.ch.id==="shiori"){
+    p.see=true;log("👁️【"+p.n+"】千里眼発動！");
+  }else if(p.ch.id==="gou"){
+    let ids=new Set(p.h.map(t=>t.id));
+    let wi=wall.findIndex(t=>ids.has(t.id)||ids.has(t.id-1)||ids.has(t.id+1));
+    if(wi!==-1){let g=wall.splice(wi,1)[0],old=p.h.pop();wall.unshift(old);p.h.push(g);}
+    log("⚡【"+p.n+"】剛腕ツモ発動！");
+  }
+  render();
 }
+
 function cpu(p){
-if(p.ri){disc(turn,p.h.length-1);return;}
-if(p.sk>0&&Math.random()<.2){
-if(p.ch.id==="kuroe"){p.sk--;fDown=true;snd("skill");cut("🌑 伏せ牌！");log("🌑【"+p.n+"】伏せ牌！");}
-else skill(turn);
+  if(p.ri){disc(turn,p.h.length-1);return;}
+  if(p.sk>0&&Math.random()<.2){
+    if(p.ch.id==="kuroe"){p.sk--;fDown=true;snd("skill");cut("🌑 伏せ牌！");log("🌑【"+p.n+"】伏せ牌！");}
+    else skill(turn);
+  }
+  let c=Array(34).fill(0);p.h.forEach(t=>c[t.id]++);
+  let bi=0,ms=-999;
+  p.h.forEach((t,i)=>{
+    let s=c[t.id]>=2?-20:0;
+    if(t.id<27){let n=t.id%9;if(n>0&&c[t.id-1]>0)s-=15;if(n<8&&c[t.id+1]>0)s-=15;if(n===0||n===8)s+=5;}else s+=10;
+    if(t.r)s-=10;if(s>ms){ms=s;bi=i;}
+  });
+  disc(turn,bi);
 }
-let c=Array(34).fill(0);p.h.forEach(t=>c[t.id]++);
-let bi=0,ms=-999;
-p.h.forEach((t,i)=>{
-let s=c[t.id]>=2?-20:0;
-if(t.id<27){let n=t.id%9;if(n>0&&c[t.id-1]>0)s-=15;if(n<8&&c[t.id+1]>0)s-=15;if(n===0||n===8)s+=5;}else s+=10;
-if(t.r)s-=10;if(s>ms){ms=s;bi=i;}
-});disc(turn,bi);
-}
+
 function riichi(){
-let p=ps[turn];if(p.ri||p.m.length>0||p.sc<1000)return;
-p.ri=true;p.sc-=1000;kyo++;p.rn=true;snd("call");cut("⚡ リーチ！");log("⚡ "+p.n+" リーチ宣言！");render();
+  let p=ps[turn];if(p.ri||p.m.length>0||p.sc<1000)return;
+  p.ri=true;p.sc-=1000;kyo++;p.rn=true;snd("call");cut("⚡ リーチ！");log("⚡ "+p.n+" リーチ宣言！");render();
 }
+
 function prev(ti){
-const g=document.getElementById("guide");if(turn!==0||pend||over){g.style.display="none";return;}
-let ws=waits(ps[0].h.filter((,x)=>x!==ti),ps[0].m.length);
-if(ws.length===0){g.style.display="none";return;}
-g.innerHTML='待ち:'+ws.map(w=>''+svg(w.id,false)+'残'+w.rem+'').join("");
-g.style.display="flex";
+  const g=document.getElementById("guide");if(turn!==0||pend||over){g.style.display="none";return;}
+  let ws=waits(ps[0].h.filter((_,x)=>x!==ti),ps[0].m.length);
+  if(ws.length===0){g.style.display="none";return;}
+  g.innerHTML='<strong style="color:#f1c40f;">待ち:</strong>'+ws.map(w=>'<div style="text-align:center"><div class="tile sm">'+svg(w.id,false)+'</div><div style="font-size:10px;color:#f1c40f">残'+w.rem+'</div></div>').join("");
+  g.style.display="flex";
 }
+
 function disc(pi,ti){
-if(pi!==turn||pend)return;document.getElementById("guide").style.display="none";snd("discard");
+  if(pi!==turn||pend)return;
+document.getElementById("guide").style.display="none";snd("discard");
 let p=ps[pi],t=p.h.splice(ti,1)[0];
 if(fDown&&p.t==="人間"){p.sk--;cut("🌑 伏せ牌！");log("🌑【"+p.n+"】伏せ牌で捨てた！");}
-t.fd=fDown;if(p.rn){t.rt=true;p.rn=false;}p.d.push(t);p.h.sort((a,b)=>a.id-b.id||(b.r-a.r));
+t.fd=fDown;if(p.rn){t.rt=true;p.rn=false;}
+p.d.push(t);p.h.sort((a,b)=>a.id-b.id||(b.r-a.r));
 if(t.fd){turn=(turn+1)%4;draw();return;}
 calls(pi,t);
 }
@@ -281,7 +371,8 @@ let cp=o.find(x=>x.ty==="PON"&&ps[x.pi].t==="CPU");if(cp&&Math.random()<.3){meld
 turn=(di+1)%4;draw();
 }
 function act(oi){
-if(!pend)return;let{di,t,ho}=pend;pend=null;
+if(!pend)return;
+let{di,t,ho}=pend;pend=null;
 if(oi===-1){turn=(di+1)%4;draw();return;}
 let o=ho[oi];if(o.ty==="RON"){win(o.pi,di,false,o.res);return;}
 meld(o.pi,di,t,o.ty,o.pat);
@@ -291,13 +382,19 @@ snd("call");cut(ty==="PON"?"ポン！":"チー！");
 let c=ps[ci];ps[di].d.pop();let m=[t];
 if(ty==="PON"){for(let i=0;i<2;i++)m.push(c.h.splice(c.h.findIndex(x=>x.id===t.id),1)[0]);log("📢 "+c.n+" ポン！");}
 else{pat.forEach(d=>m.push(c.h.splice(c.h.findIndex(x=>x.id===t.id+d),1)[0]));m.sort((a,b)=>a.id-b.id);log("📢 "+c.n+" チー！");}
-c.m.push({ty:ty,t:m});turn=ci;render();if(c.t==="CPU")setTimeout(()=>cpu(c),550);
+c.m.push({ty:ty,t:m});turn=ci;render();
+if(c.t==="CPU")setTimeout(()=>cpu(c),550);
 }
 function win(wi,li,ts,r){
 over=true;let w=ps[wi];snd("win");cut(ts?"🔥 ツモ！！ 🔥":"🔥 ロン！！ 🔥");
-let bn=kyo1000;kyo=0;
-if(ts){let p=Math.ceil((r.pt/3)/100)*100;ps.forEach((x,i)=>{if(i!==wi){x.sc-=p;w.sc+=p;}});w.sc+=bn;log("🎉【ツモ】"+w.n+" "+r.rk+"("+r.pt+")");}
-else{ps[li].sc-=r.pt;w.sc+=r.pt+bn;log("🎉【ロン】"+w.n+" "+r.rk+"("+r.pt+")");}
+let bn=kyo*1000;kyo=0;
+if(ts){
+let p=Math.ceil((r.pt/3)/100)*100;
+ps.forEach((x,i)=>{if(i!==wi){x.sc-=p;w.sc+=p;}});
+w.sc+=bn;log("🎉【ツモ】"+w.n+" "+r.rk+"("+r.pt+")");
+}else{
+ps[li].sc-=r.pt;w.sc+=r.pt+bn;log("🎉【ロン】"+w.n+" "+r.rk+"("+r.pt+")");
+}
 setTimeout(()=>res(w.n+" の"+(ts?"ツモ":"ロン")+"アガリ！",r,w.sw===0),900);
 }
 function endD(){over=true;log("流局（山牌切れ）");res("流局（山牌切れ）",null,false);}
@@ -314,16 +411,23 @@ if(rIdx>=4||ps.some(p=>p.sc<0)){
 let s=[...ps].sort((a,b)=>b.sc-a.sc);
 document.getElementById("mbody").innerHTML='🏆 終局結果 🏆'+s.map((p,i)=>''+(i+1)+'位：'+p.n+' — '+p.sc+'点').join("")+'タイトルへ';
 return;
-}round();
+}
+round();
 }
 function render(wr=null,cr=false){
 document.getElementById("rtxt").innerText="東"+(rIdx+1)+"局";
-document.getElementById("htxt").innerText=hon;document.getElementById("wtxt").innerText=wall.length;document.getElementById("ktxt").innerText=kyo;
+document.getElementById("htxt").innerText=hon;
+document.getElementById("wtxt").innerText=wall.length;
+document.getElementById("ktxt").innerText=kyo;
 document.getElementById("dbox").innerHTML=dInd?''+svg(dInd.id,dInd.r)+'':"";
-const it=i=>(turn===i&&!pend),cl=i=>''+W[ps[i].sw]+''+ps[i].sc+'';
+const it=i=>(turn===i&&!pend);
+const cl=i=>''+W[ps[i].sw]+''+ps[i].sc+'';
 document.getElementById("comp").innerHTML=cl(2)+''+cl(3)+cl(1)+''+cl(0);
 ps.forEach((p,i)=>{
-document.getElementById("river-"+i).innerHTML=p.d.map(t=>t.fd?'':''+svg(t.id,t.r)+'').join("");
+document.getElementById("river-"+i).innerHTML=p.d.map(t=>{
+if(t.fd)return '';
+return ''+svg(t.id,t.r)+'';
+}).join("");
 });
 let see=ps[0].see||over;
 [1,2,3].forEach(i=>{
@@ -346,7 +450,8 @@ if(cr)ah+='⚡ リーチ';
 }
 let sh=(it(0)&&!over)?'<button class="bsk '+(fDown?'on':'')+'" onclick="skill(0)" '+(me.sk<=0||me.ri?'disabled':'')+'>'+me.ch.sk+'(残'+me.sk+')':"";
 let myH=me.h.map((t,ti)=>{
-let rc=t.r?"red":"",gp=(it(0)&&ti===me.h.length-1&&me.h.length%3===2)?"gap":"";
+let rc=t.r?"red":"";
+let gp=(it(0)&&ti===me.h.length-1&&me.h.length%3===2)?"gap":"";
 let ok=(it(0)&&!over&&(!me.ri||ti===me.h.length-1));
 return ok?''+svg(t.id,t.r)+'':''+svg(t.id,t.r)+'';
 }).join("");
