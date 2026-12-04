@@ -1,0 +1,83 @@
+*{box-sizing:border-box}
+body{font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:radial-gradient(ellipse at center,#186a3b 0%,#0b3b20 70%,#041c0e 100%);color:#fff;margin:0;height:100vh;overflow:hidden;user-select:none}
+.lobby{max-width:880px;margin:24px auto;text-align:center;background:rgba(10,22,16,.9);padding:24px;border-radius:16px;border:2px solid #d4af37;box-shadow:0 12px 35px rgba(0,0,0,.85)}
+.lobby-header h1{color:#f1c40f;margin:0 0 6px;font-size:26px;letter-spacing:3px;text-shadow:0 2px 6px #000}
+.lobby-header p{color:#ccc;font-size:13px;margin:0}
+.seats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.seat-card{background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:12px 8px}
+.seat-card select,.seat-card button{width:100%;margin-top:8px;padding:7px;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:13px}
+.char-desc{font-size:11px;color:#ffd700;margin-top:8px;min-height:36px;line-height:1.35}
+.btn-start{background:linear-gradient(180deg,#f39c12,#d35400);color:#fff;font-size:18px;padding:12px 48px;border:2px solid #f1c40f;border-radius:30px;cursor:pointer;font-weight:bold;box-shadow:0 4px 15px rgba(243,156,18,.5)}
+.btn-start:hover{transform:scale(1.04)}
+
+.table{position:relative;width:100vw;height:100vh;display:none}
+.hud-top-left{position:absolute;top:12px;left:12px;background:rgba(8,18,12,.88);border:2px solid #d4af37;border-radius:10px;padding:10px 14px;z-index:20;box-shadow:0 4px 15px rgba(0,0,0,.7)}
+.hud-title{font-size:18px;font-weight:bold;color:#f1c40f;display:flex;align-items:center;gap:8px}
+.honba-badge{background:#d4af37;color:#111;font-size:12px;padding:1px 6px;border-radius:4px}
+.hud-sub{font-size:12px;color:#ddd;margin-top:4px}
+.hud-dora{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#f1c40f}
+.dora-tiles{display:flex;gap:3px}
+
+.log-box{position:absolute;bottom:12px;right:12px;width:240px;height:96px;background:rgba(0,0,0,.72);border:1px solid rgba(212,175,55,.4);border-radius:8px;padding:6px 8px;font-size:11px;overflow-y:auto;z-index:20;line-height:1.4}
+
+.center-stage{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);width:540px;height:540px;pointer-events:none}
+.center-compass{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:176px;height:176px;background:radial-gradient(circle,#1e2b37,#090d11);border:3px solid #d4af37;border-radius:14px;box-shadow:0 0 28px rgba(0,0,0,.95);display:flex;flex-direction:column;justify-content:space-between;padding:8px}
+.comp-row{display:flex;justify-content:space-between;align-items:center}
+.comp-cell{text-align:center;font-size:12px;padding:3px 6px;border-radius:6px;color:#bbb;border:1px solid transparent}
+.comp-cell.active{background:rgba(241,196,15,.25);color:#f1c40f;font-weight:bold;border-color:#f1c40f;box-shadow:0 0 10px rgba(241,196,15,.4)}
+.wind-badge{display:inline-block;background:#d4af37;color:#111;font-weight:bold;padding:0 4px;border-radius:3px;margin-right:3px;font-size:11px}
+
+.river{position:absolute;display:grid;grid-template-columns:repeat(6,28px);gap:2px;width:178px;min-height:114px;align-content:start}
+.river-0{top:362px;left:181px}
+.river-2{top:64px;left:181px;transform:rotate(180deg)}
+.river-1{top:213px;left:356px;transform:rotate(-90deg)}
+.river-3{top:213px;left:6px;transform:rotate(90deg)}
+
+.seat-0{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:15}
+.seat-2{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.seat-3{position:absolute;left:16px;top:46%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+.seat-1{position:absolute;right:16px;top:46%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+
+.p-plate{background:rgba(0,0,0,.78);border:1px solid rgba(212,175,55,.5);padding:4px 12px;border-radius:20px;font-size:13px;margin-bottom:5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.p-plate.active{border-color:#f1c40f;box-shadow:0 0 12px rgba(241,196,15,.7);color:#f1c40f}
+.riichi-stick{background:#fff;color:#d63031;border:1px solid #d63031;font-size:10px;padding:0 6px;border-radius:8px;font-weight:bold}
+
+.hand-area{display:flex;align-items:flex-end;gap:12px}
+.tiles-h{display:flex;flex-direction:row;gap:2px;align-items:flex-end}
+.tiles-v{display:flex;flex-direction:column;gap:1px;align-items:center}
+.melds-box{display:flex;gap:6px;border-left:2px solid rgba(255,255,255,.3);padding-left:8px}
+
+/* 本格麻雀牌（SVGイラスト枠） */
+.tile{width:42px;height:58px;background:linear-gradient(180deg,#ffffff 0%,#f2f2f2 100%);border-radius:5px;border:1px solid #bbb;border-bottom:4px solid #888;display:inline-flex;align-items:center;justify-content:center;box-shadow:1px 3px 6px rgba(0,0,0,.65);position:relative;overflow:hidden}
+.tile svg{width:92%;height:92%;display:block}
+.tile.drawn-gap{margin-left:10px}
+.tile.clickable{cursor:pointer;transition:transform .1s}
+.tile.clickable:hover{transform:translateY(-12px);border-color:#f1c40f;box-shadow:0 8px 14px rgba(241,196,15,.6)}
+.tile.red-glow{background:linear-gradient(180deg,#fff9db 0%,#ffeaa7 100%);border-color:#e17055;border-bottom-color:#d63031}
+.tile.back{background:linear-gradient(180deg,#e67e22 0%,#ca6f1e 100%);border:1px solid #f5b041;border-bottom:4px solid #935116}
+.tile.facedown{background:linear-gradient(180deg,#2980b9 0%,#1f618d 100%);border:1px solid #5dade2;border-bottom:3px solid #154360}
+.tile.sm{width:28px;height:38px;border-bottom-width:2px;border-radius:3px}
+.tile.riichi-tile{transform:rotate(90deg);margin:0 5px}
+.tile.top-t{width:30px;height:42px;border-bottom-width:3px}
+.tile.side-t{width:36px;height:24px;border-bottom-width:2px}
+
+.ctrl-bar{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn-sk{background:linear-gradient(180deg,#8e44ad,#5b2c6f);color:#fff;border:1px solid #d2b4de;padding:7px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.btn-sk:disabled{background:#333;color:#777;border-color:#555;cursor:not-allowed}
+.btn-sk.on{background:#e74c3c;box-shadow:0 0 14px #fff}
+.btn-act{background:linear-gradient(180deg,#f39c12,#d35400);color:#fff;padding:8px 20px;border-radius:20px;font-size:15px;cursor:pointer;font-weight:bold;border:1px solid #f1c40f}
+.btn-win{background:linear-gradient(180deg,#e74c3c,#922b21);color:#fff;padding:9px 24px;border-radius:20px;font-size:16px;cursor:pointer;font-weight:bold;border:2px solid #f1c40f;animation:pulse 1s infinite}
+.btn-pass{background:#566573;color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold;border:none}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* 待ち牌ガイド */
+.wait-guide{position:absolute;bottom:145px;left:50%;transform:translateX(-50%);background:rgba(10,20,15,.92);border:2px solid #f1c40f;border-radius:10px;padding:8px 14px;z-index:25;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.8);font-size:13px}
+.wait-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.wait-cnt{font-size:11px;color:#f1c40f;font-weight:bold}
+
+/* カットイン演出 */
+.cutin{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,rgba(0,0,0,.9) 20%,rgba(0,0,0,.9) 80%,transparent);border-top:2px solid #f1c40f;border-bottom:2px solid #f1c40f;width:100vw;padding:18px 0;text-align:center;font-size:34px;font-weight:bold;color:#f1c40f;text-shadow:0 0 15px #e74c3c,2px 2px 4px #000;z-index:80;pointer-events:none;letter-spacing:4px}
+
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-box{background:linear-gradient(180deg,#144528,#0b2917);border:2px solid #d4af37;padding:24px;border-radius:14px;max-width:520px;width:92%;text-align:center}
