@@ -2,133 +2,177 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>オリジナル能力麻雀</title>
+<title>能力バトル麻雀 - 雀魂風</title>
 <link rel="icon" href="data:,">
 <style>
-  *{box-sizing:border-box}
-  body{font-family:sans-serif;background:radial-gradient(circle,#1e6b3b 0%,#0d3b1e 100%);color:#fff;margin:0;height:100vh;overflow:hidden;user-select:none}
-  .lobby{max-width:700px;margin:60px auto;text-align:center;background:rgba(0,0,0,.5);padding:30px;border-radius:12px;border:2px solid #f1c40f}
-  .seat-box{display:inline-block;background:rgba(255,255,255,.1);padding:15px;margin:10px;border-radius:8px;width:130px}
-  button{padding:8px 14px;font-size:14px;cursor:pointer;border:none;border-radius:5px;font-weight:bold}
-  .btn-start{background:#f39c12;color:#fff;font-size:18px;padding:12px 32px;margin-top:20px}
-  .table{position:relative;width:100vw;height:100vh;display:none}
-  .top-left-info{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.65);border:1px solid #f1c40f;border-radius:8px;padding:10px 14px;z-index:20;font-size:14px;line-height:1.6}
-  .dora-row{display:flex;align-items:center;gap:6px;margin-top:4px}
-  .bottom-right-log{position:absolute;bottom:12px;right:12px;width:260px;height:110px;background:rgba(0,0,0,.65);border-radius:6px;padding:6px 8px;font-size:11px;overflow-y:auto;z-index:20;line-height:1.4;border:1px solid rgba(255,255,255,.2)}
-  .center-field{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:480px;height:480px;pointer-events:none}
-  .center-box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:150px;height:150px;background:#111;border:3px solid #d4af37;border-radius:10px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:12px}
-  .c-score{text-align:center;padding:2px;border-radius:4px}
-  .c-score.active{background:rgba(241,196,15,.35);color:#f1c40f;font-weight:bold}
-  .c-mid{display:flex;justify-content:space-between;align-items:center}
-  .river{position:absolute;display:grid;grid-template-columns:repeat(6,24px);gap:2px;width:154px;min-height:96px}
-  .river-bottom{top:325px;left:163px}.river-top{top:55px;left:163px;transform:rotate(180deg)}.river-right{top:190px;left:315px;transform:rotate(-90deg)}.river-left{top:190px;left:10px;transform:rotate(90deg)}
-  .seat-bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:15}
-  .seat-top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
-  .seat-left{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
-  .seat-right{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
-  .player-tag{background:rgba(0,0,0,.6);padding:3px 10px;border-radius:12px;font-size:13px;margin-bottom:4px;white-space:nowrap}
-  .player-tag.turn{border:1px solid #f1c40f;color:#f1c40f}
-  .riichi-badge{background:#e74c3c;color:#fff;padding:1px 5px;border-radius:3px;font-size:11px;margin-left:4px}
-  .hand-container{display:flex;align-items:center;gap:10px}
-  .hand-row{display:flex;gap:2px}.hand-col{display:flex;flex-direction:column;gap:1px}
-  .melds-row{display:flex;gap:6px;border-left:2px solid rgba(255,255,255,.3);padding-left:6px}
-  .tile{width:34px;height:48px;background:#fff;color:#111;border-radius:4px;border-bottom:3px solid #bbb;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;box-shadow:1px 2px 4px rgba(0,0,0,.6)}
-  .tile.clickable{cursor:pointer}.tile.clickable:hover{transform:translateY(-8px);background:#fffde7}
-  .tile.red-dora{color:#d63031;background:#ffeaa7;border-bottom-color:#d63031}
-  .tile.face-down{background:#2980b9;color:transparent;border:1px solid #7fb3d5;border-bottom:3px solid #154360}
-  .tile.river-tile{width:24px;height:32px;font-size:12px;border-bottom-width:2px}
-  .tile.opp-top{width:26px;height:36px;font-size:13px}.tile.opp-side{width:32px;height:20px;font-size:11px;border-bottom-width:2px}
-  .controls-area{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
-  .action-buttons,.skill-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-  .btn-skill{background:#8e44ad;color:#fff;font-size:13px;padding:6px 12px;border:1px solid #d2b4de}
-  .btn-skill:disabled{background:rgba(0,0,0,.5);color:#777;border-color:#444;cursor:not-allowed}
-  .btn-skill.active{background:#e74c3c;box-shadow:0 0 12px #fff}
-  .btn-action{background:#e67e22;color:#fff;font-size:15px;padding:8px 18px}
-  .btn-win{background:#e74c3c;color:#fff;font-size:16px;padding:8px 22px}.btn-pass{background:#7f8c8d;color:#fff}
-  .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:100}
-  .modal-content{background:#144528;border:2px solid #f1c40f;padding:24px;border-radius:12px;max-width:480px;width:90%;text-align:center}
+*{box-sizing:border-box}
+body{font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:radial-gradient(ellipse at center,#1b6e43 0%,#0b3820 75%,#051f11 100%);color:#fff;margin:0;height:100vh;overflow:hidden;user-select:none}
+.lobby{max-width:860px;margin:25px auto;text-align:center;background:rgba(10,20,15,.85);padding:24px;border-radius:16px;border:2px solid #d4af37;box-shadow:0 10px 30px rgba(0,0,0,.8)}
+.lobby h2{color:#f1c40f;margin:0 0 8px;letter-spacing:2px}
+.seats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.seat-card{background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.4);border-radius:10px;padding:12px 8px}
+.seat-card select,.seat-card button{width:100%;margin-top:6px;padding:6px;border-radius:5px;border:none;font-weight:bold;cursor:pointer}
+.char-desc{font-size:11px;color:#ffd700;margin-top:8px;min-height:32px;line-height:1.3}
+.btn-start{background:linear-gradient(180deg,#f39c12,#d35400);color:#fff;font-size:18px;padding:12px 44px;border:2px solid #f1c40f;border-radius:30px;cursor:pointer;font-weight:bold;box-shadow:0 4px 15px rgba(243,156,18,.5)}
+.table{position:relative;width:100vw;height:100vh;display:none}
+.top-left-hud{position:absolute;top:14px;left:14px;background:linear-gradient(135deg,rgba(15,25,20,.9),rgba(5,15,10,.9));border:2px solid #d4af37;border-radius:10px;padding:10px 16px;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.hud-round{font-size:18px;font-weight:bold;color:#f1c40f}
+.hud-dora{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+.log-box{position:absolute;bottom:14px;right:14px;width:250px;height:105px;background:rgba(0,0,0,.7);border:1px solid rgba(212,175,55,.4);border-radius:8px;padding:6px 10px;font-size:11px;overflow-y:auto;z-index:20;line-height:1.45}
+.center-stage{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;pointer-events:none}
+.center-compass{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:164px;height:164px;background:radial-gradient(circle,#1c2833,#0b1014);border:3px solid #d4af37;border-radius:14px;box-shadow:0 0 25px rgba(0,0,0,.9);display:flex;flex-direction:column;justify-content:space-between;padding:8px}
+.comp-row{display:flex;justify-content:space-between;align-items:center}
+.comp-cell{text-align:center;font-size:12px;padding:3px 6px;border-radius:5px;color:#ccc}
+.comp-cell.active{background:rgba(241,196,15,.25);color:#f1c40f;font-weight:bold;box-shadow:0 0 8px rgba(241,196,15,.5)}
+.wind-badge{display:inline-block;background:#d4af37;color:#111;font-weight:bold;padding:0 4px;border-radius:3px;margin-right:3px}
+.river{position:absolute;display:grid;grid-template-columns:repeat(6,25px);gap:2px;width:160px;min-height:102px}
+.river-0{top:336px;left:170px}.river-2{top:62px;left:170px;transform:rotate(180deg)}.river-1{top:198px;left:328px;transform:rotate(-90deg)}.river-3{top:198px;left:12px;transform:rotate(90deg)}
+.seat-0{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:15}
+.seat-2{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.seat-3{position:absolute;left:18px;top:48%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+.seat-1{position:absolute;right:18px;top:48%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center}
+.p-plate{background:rgba(0,0,0,.75);border:1px solid rgba(212,175,55,.5);padding:4px 12px;border-radius:20px;font-size:13px;margin-bottom:5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.p-plate.active{border-color:#f1c40f;box-shadow:0 0 10px rgba(241,196,15,.6);color:#f1c40f}
+.riichi-stick{background:#e74c3c;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:bold}
+.hand-area{display:flex;align-items:center;gap:12px}
+.tiles-h{display:flex;flex-direction:row;gap:2px}.tiles-v{display:flex;flex-direction:column;gap:1px}
+.melds-box{display:flex;gap:6px;border-left:2px solid rgba(255,255,255,.3);padding-left:8px}
+.tile{width:38px;height:52px;background:linear-gradient(180deg,#fff 0%,#eaeaea 100%);color:#111;border-radius:5px;border:1px solid #ccc;border-bottom:4px solid #999;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;box-shadow:1px 3px 5px rgba(0,0,0,.6)}
+.tile.clickable{cursor:pointer;transition:transform .1s}.tile.clickable:hover{transform:translateY(-10px);background:#fffde7;border-color:#f1c40f}
+.tile.red{color:#d63031;background:linear-gradient(180deg,#fff5cc 0%,#ffeaa7 100%);border-bottom-color:#d63031}
+.tile.back{background:linear-gradient(180deg,#e67e22 0%,#d35400 100%);color:transparent;border:1px solid #f39c12;border-bottom:4px solid #a04000}
+.tile.facedown{background:linear-gradient(180deg,#2980b9 0%,#1a5276 100%);color:transparent;border:1px solid #5dade2;border-bottom:3px solid #154360}
+.tile.sm{width:25px;height:34px;font-size:12px;border-bottom-width:2px}
+.tile.top-t{width:28px;height:38px;font-size:13px;border-bottom-width:3px}
+.tile.side-t{width:34px;height:22px;font-size:11px;border-bottom-width:2px}
+.ctrl-bar{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn-sk{background:linear-gradient(180deg,#8e44ad,#5b2c6f);color:#fff;border:1px solid #d2b4de;padding:7px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:bold}
+.btn-sk:disabled{background:#333;color:#777;border-color:#555;cursor:not-allowed}
+.btn-sk.on{background:#e74c3c;box-shadow:0 0 14px #fff}
+.btn-act{background:linear-gradient(180deg,#f39c12,#d35400);color:#fff;padding:8px 20px;border-radius:20px;font-size:15px;cursor:pointer;font-weight:bold;border:1px solid #f1c40f}
+.btn-win{background:linear-gradient(180deg,#e74c3c,#922b21);color:#fff;padding:9px 24px;border-radius:20px;font-size:16px;cursor:pointer;font-weight:bold;border:2px solid #f1c40f}
+.btn-pass{background:#566573;color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold;border:none}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-box{background:linear-gradient(180deg,#144528,#0b2917);border:2px solid #d4af37;padding:24px;border-radius:14px;max-width:500px;width:92%;text-align:center}
 </style>
 </head>
 <body>
 <div id="lobby" class="lobby">
-  <h2>🀄 オリジナル能力麻雀</h2>
-  <p>各席の「人間 / CPU」を設定してください（25,000点持ち・東風戦）</p>
-  <div id="seats-config"></div>
-  <button id="btn-start-game" class="btn-start">対局開始！</button>
+  <h2>🀄 能力バトル麻雀</h2>
+  <p style="font-size:13px;color:#ccc;">キャラクターとプレイヤー種別を選択してください（親番はランダム決定）</p>
+  <div id="seats-config" class="seats-grid"></div>
+  <button id="btn-start" class="btn-start">対局開始！</button>
 </div>
+
 <div id="game" class="table">
-  <div class="top-left-info">
-    <div><strong id="round-label" style="color:#f1c40f;font-size:16px;">東1局</strong> (<span id="honba-count">0</span>本場)</div>
-    <div>残り山牌: <strong id="wall-count">0</strong>枚</div>
-    <div class="dora-row"><span>ドラ表示:</span><span id="dora-indicator"></span></div>
+  <div class="top-left-hud">
+    <div class="hud-round"><span id="round-txt">東1局</span> <span style="font-size:13px;color:#fff;">(<span id="honba-txt">0</span>本場)</span></div>
+    <div style="font-size:13px;margin-top:2px;">残り山牌: <strong id="wall-txt" style="color:#f1c40f;">0</strong>枚</div>
+    <div class="hud-dora"><span>ドラ表示:</span><span id="dora-box"></span></div>
   </div>
-  <div class="center-field">
-    <div class="river river-top" id="river-2"></div><div class="river river-left" id="river-3"></div>
-    <div class="river river-right" id="river-1"></div><div class="river river-bottom" id="river-0"></div>
-    <div class="center-box" id="center-box"></div>
+
+  <div class="center-stage">
+    <div class="river river-2" id="river-2"></div>
+    <div class="river river-3" id="river-3"></div>
+    <div class="river river-1" id="river-1"></div>
+    <div class="river river-0" id="river-0"></div>
+    <div class="center-compass" id="compass"></div>
   </div>
-  <div class="seat-top" id="seat-2"></div><div class="seat-left" id="seat-3"></div>
-  <div class="seat-right" id="seat-1"></div><div class="seat-bottom" id="seat-0"></div>
-  <div class="bottom-right-log" id="log"></div>
+
+  <div class="seat-2" id="seat-2"></div>
+  <div class="seat-3" id="seat-3"></div>
+  <div class="seat-1" id="seat-1"></div>
+  <div class="seat-0" id="seat-0"></div>
+  <div class="log-box" id="log"></div>
 </div>
-<div id="result-modal" class="modal" style="display:none;"><div class="modal-content" id="modal-content"></div></div>
+
+<div id="modal" class="modal"><div class="modal-box" id="modal-body"></div></div>
+
 <script>
 const WINDS=["東","南","西","北"];
-let seatTypes=["人間","CPU","CPU","CPU"],players=[],wall=[],doraIndicator=null;
-let roundIndex=0,honba=0,turn=0,isFaceDownMode=false,pendingCall=null,isGameOver=false,currentWinRes=null;
-function getTileText(id){
+const CHARS=[
+  {id:"kuroe",name:"🕵️ クロエ",skill:"🌑 伏せ牌",desc:"捨て牌を裏向きにし、誰からも鳴き・ロンを封じる"},
+  {id:"akane",name:"🔥 アカネ",skill:"🔥 赤ドラ錬成",desc:"手牌の最大3枚を赤ドラ（+1翻）に変化させる"},
+  {id:"shiori",name:"👁️ シオリ",skill:"👁️ 千里眼",desc:"次の手番まで他家全員の手牌をすべて透視する"},
+  {id:"gou",name:"⚡ ゴウ",skill:"⚡ 剛腕ツモ",desc:"山牌から手牌と相性の良い有効牌を引き寄せる"}
+];
+let seatCfg=[
+  {type:"人間",charIdx:0},{type:"CPU",charIdx:1},
+  {type:"CPU",charIdx:2},{type:"CPU",charIdx:3}
+];
+let players=[],wall=[],doraInd=null,dealerOffset=0;
+let roundIdx=0,honba=0,turn=0,faceDownMode=false,pending=null,gameOver=false,winCache=null;
+
+function getTxt(id){
   if(id<9)return(id+1)+"萬";if(id<18)return(id-8)+"筒";if(id<27)return(id-17)+"索";
   return["東","南","西","北","白","發","中"][id-27];
 }
-function getDoraId(i){
+function getDora(i){
   if(i<9)return(i+1)%9;if(i<18)return 9+((i-8)%9);if(i<27)return 18+((i-17)%9);
   if(i<31)return 27+((i-26)%4);return 31+((i-30)%3);
 }
 function renderLobby(){
-  const l=["あなた(下)","下家(右)","対面(上)","上家(左)"];
-  document.getElementById("seats-config").innerHTML=l.map((v,i)=>
-    '<div class="seat-box"><div><strong>'+v+'</strong></div><div style="margin:10px 0;">'+seatTypes[i]+'</div><button onclick="toggleSeat('+i+')">切り替え</button></div>'
-  ).join("");
+  const pos=["あなた（下）","下家（右）","対面（上）","上家（左）"];
+  document.getElementById("seats-config").innerHTML=seatCfg.map((c,i)=>{
+    let opts=CHARS.map((ch,ci)=>'<option value="'+ci+'" '+(c.charIdx===ci?'selected':'')+'>'+ch.name+'</option>').join("");
+    let typeBtn=i===0?'<div style="padding:6px;background:#d4af37;color:#111;border-radius:5px;font-weight:bold;margin-top:6px;">人間（固定）</div>'
+      :'<button onclick="chgType('+i+')" style="background:#34495e;color:#fff;">'+c.type+'</button>';
+    return '<div class="seat-card"><strong>'+pos[i]+'</strong>'+typeBtn+
+      '<select onchange="chgChar('+i+',this.value)">'+opts+'</select>'+
+      '<div class="char-desc">【'+CHARS[c.charIdx].skill+'】<br>'+CHARS[c.charIdx].desc+'</div></div>';
+  }).join("");
 }
-function toggleSeat(i){seatTypes[i]=seatTypes[i]==="人間"?"CPU":"人間";renderLobby();}
-function addLog(m){const e=document.getElementById("log");e.innerHTML="<div>"+m+"</div>"+e.innerHTML;}
+function chgType(i){seatCfg[i].type=seatCfg[i].type==="CPU"?"人間":"CPU";renderLobby();}
+function chgChar(i,v){seatCfg[i].charIdx=Number(v);renderLobby();}
+function logMsg(m){const e=document.getElementById("log");e.innerHTML="<div>"+m+"</div>"+e.innerHTML;}
 function startMatch(){
-  document.getElementById("lobby").style.display="none";document.getElementById("game").style.display="block";
-  roundIndex=0;honba=0;const n=["あなた","CPU右","CPU上","CPU左"];
-  players=WINDS.map((w,i)=>({id:i,name:seatTypes[i]==="人間"?(i===0?"あなた":"プレイヤー"+(i+1)):n[i],type:seatTypes[i],score:25000,hand:[],melds:[],discards:[],riichi:false,skillFaceDown:1,skillRedDora:1}));
+  document.getElementById("lobby").style.display="none";
+  document.getElementById("game").style.display="block";
+  roundIdx=0;honba=0;
+  dealerOffset=Math.floor(Math.random()*4);
+  players=seatCfg.map((c,i)=>({
+    id:i,char:CHARS[c.charIdx],type:c.type,
+    name:(i===0?"あなた":c.type+i)+"("+CHARS[c.charIdx].name.split(" ")[1]+")",
+    score:25000,hand:[],melds:[],discards:[],riichi:false,skillLeft:1,clairvoyance:false
+  }));
   startRound();
 }
-document.getElementById("btn-start-game").addEventListener("click",startMatch);
+document.getElementById("btn-start").addEventListener("click",startMatch);
 
-function createWall(){
+function makeWall(){
   let d=[];
-  for(let id=0;id<34;id++)for(let k=0;k<4;k++)d.push({id:id,text:getTileText(id),isRed:((id===4||id===13||id===22)&&k===0)});
+  for(let id=0;id<34;id++)for(let k=0;k<4;k++)d.push({id:id,text:getTxt(id),isRed:((id===4||id===13||id===22)&&k===0)});
   return d.sort(()=>Math.random()-.5);
 }
 function startRound(){
-  isGameOver=false;pendingCall=null;currentWinRes=null;
-  document.getElementById("result-modal").style.display="none";
-  wall=createWall();doraIndicator=wall.pop();
-  players.forEach((p,i)=>{p.seatWind=(i-roundIndex+4)%4;p.hand=[];p.melds=[];p.discards=[];p.riichi=false;p.skillFaceDown=1;p.skillRedDora=1;});
-  for(let i=0;i<13;i++)players.forEach(p=>p.hand.push(wall.pop()));
+  gameOver=false;pending=null;winCache=null;
+  document.getElementById("modal").style.display="none";
+  wall=makeWall();doraInd=wall.pop();
+  let curDealer=(dealerOffset+roundIdx)%4;
+  players.forEach((p,i)=>{
+    p.seatWind=(i-curDealer+4)%4;
+    p.hand=[];p.melds=[];p.discards=[];p.riichi=false;p.skillLeft=1;p.clairvoyance=false;
+  });
+  for(let k=0;k<13;k++)players.forEach(p=>p.hand.push(wall.pop()));
   players.forEach(p=>p.hand.sort((a,b)=>a.id-b.id||(b.isRed-a.isRed)));
-  turn=roundIndex%4;
-  addLog("=== 東"+(roundIndex+1)+"局 ("+honba+"本場) 開始！親:"+players[turn].name+" ===");
+  turn=curDealer;
+  logMsg("=== 東"+(roundIdx+1)+"局("+honba+"本場) 親:"+players[turn].name+" ===");
   drawTurn();
 }
 function canWin(h,m){
   let c=Array(34).fill(0);h.forEach(t=>c[t.id]++);
   if(m===0&&c.filter(x=>x===2).length===7)return true;
-  for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;if(checkMelds(c,4-m))return true;c[i]+=2;}
+  for(let i=0;i<34;i++)if(c[i]>=2){c[i]-=2;if(chkMeld(c,4-m))return true;c[i]+=2;}
   return false;
 }
-function checkMelds(c,n){
+function chkMeld(c,n){
   if(n===0)return true;let i=c.findIndex(x=>x>0);if(i===-1)return false;
-  if(c[i]>=3){c[i]-=3;if(checkMelds(c,n-1))return true;c[i]+=3;}
-  if(i<27&&i%9<=6&&c[i+1]>0&&c[i+2]>0){c[i]--;c[i+1]--;c[i+2]--;if(checkMelds(c,n-1))return true;c[i]++;c[i+1]++;c[i+2]++;}
+  if(c[i]>=3){c[i]-=3;if(chkMeld(c,n-1))return true;c[i]+=3;}
+  if(i<27&&i%9<=6&&c[i+1]>0&&c[i+2]>0){c[i]--;c[i+1]--;c[i+2]--;if(chkMeld(c,n-1))return true;c[i]++;c[i+1]++;c[i+2]++;}
   return false;
 }
-function evaluateHand(p,w,tsumo){
+function evalHand(p,w,tsumo){
   let all=[...p.hand,...(tsumo?[]:[w])];p.melds.forEach(m=>all.push(...m.tiles));
   let y=[],han=0,men=(p.melds.length===0);
   if(p.riichi){y.push("リーチ(1翻)");han++;}
@@ -143,7 +187,7 @@ function evaluateHand(p,w,tsumo){
   if(s.size===1&&hon){let h=men?3:2;y.push("混一色("+h+"翻)");han+=h;}
   else if(s.size===1&&!hon){let h=men?6:5;y.push("清一色("+h+"翻)");han+=h;}
   if(han===0)return null;
-  let dId=getDoraId(doraIndicator.id),dc=all.filter(t=>t.id===dId).length,rc=all.filter(t=>t.isRed).length;
+  let dId=getDora(doraInd.id),dc=all.filter(t=>t.id===dId).length,rc=all.filter(t=>t.isRed).length;
   if(dc>0){y.push("ドラ("+dc+"翻)");han+=dc;}if(rc>0){y.push("赤ドラ("+rc+"翻)");han+=rc;}
   let b=han>=13?32000:han>=11?24000:han>=8?16000:han>=6?12000:han===5?8000:han===4?7700:han===3?3900:han===2?2000:1000;
   let r=han>=13?"役満":han>=11?"三倍満":han>=8?"倍満":han>=6?"跳満":han===5?"満貫":han+"翻";
@@ -151,27 +195,49 @@ function evaluateHand(p,w,tsumo){
   return{yaku:y,han:han,points:b,rankName:r};
 }
 function drawTurn(){
-  if(isGameOver)return;if(wall.length===0){endRoundDraw();return;}
-  isFaceDownMode=false;let p=players[turn],d=wall.pop();p.hand.push(d);
-  currentWinRes=canWin(p.hand,p.melds.length)?evaluateHand(p,d,true):null;
-  let canR=(!p.riichi&&p.melds.length===0&&p.score>=1000&&checkTenpai(p));
-  renderTable(currentWinRes,canR);
+  if(gameOver)return;if(wall.length===0){endDraw();return;}
+  faceDownMode=false;let p=players[turn];p.clairvoyance=false;
+  let d=wall.pop();p.hand.push(d);
+  winCache=canWin(p.hand,p.melds.length)?evalHand(p,d,true):null;
+  let canR=(!p.riichi&&p.melds.length===0&&p.score>=1000&&chkTenpai(p));
+  render(winCache,canR);
   if(p.type==="CPU")setTimeout(()=>{
-    if(currentWinRes){declareWin(turn,null,true,currentWinRes);return;}
-    if(canR){p.riichi=true;p.score-=1000;addLog("⚡ "+p.name+" がリーチ！");}
-    cpuDiscard(p);
+    if(winCache){doWin(turn,null,true,winCache);return;}
+    if(canR){p.riichi=true;p.score-=1000;logMsg("⚡ "+p.name+" リーチ！");}
+    cpuAct(p);
   },550);
 }
-function checkTenpai(p){
+function chkTenpai(p){
   for(let i=0;i<p.hand.length;i++){
     let t=p.hand.filter((_,x)=>x!==i);
     for(let id=0;id<34;id++)if(canWin([...t,{id}],p.melds.length))return true;
   }return false;
 }
-function cpuDiscard(p){
-  if(p.riichi){discardTile(turn,p.hand.length-1);return;}
-  if(p.skillRedDora>0&&Math.random()<.15)useRedDoraSkill(turn);
-  if(p.skillFaceDown>0&&Math.random()<.15){p.skillFaceDown--;isFaceDownMode=true;addLog("🌑【能力】"+p.name+"が「伏せ牌」を使用！");}
+function useSkill(idx){
+  let p=players[idx];if(p.skillLeft<=0||p.riichi)return;
+  let cid=p.char.id;
+  if(cid==="kuroe"){faceDownMode=!faceDownMode;render();return;}
+  p.skillLeft--;
+  if(cid==="akane"){
+    let c=p.hand.filter(t=>!t.isRed).sort(()=>Math.random()-.5);
+    for(let k=0;k<Math.min(3,c.length);k++)c[k].isRed=true;
+    logMsg("🔥【"+p.name+"】赤ドラ錬成発動！");
+  }else if(cid==="shiori"){
+    p.clairvoyance=true;logMsg("👁️【"+p.name+"】千里眼発動！全員の手牌を透視！");
+  }else if(cid==="gou"){
+    let ids=new Set(p.hand.map(t=>t.id));
+    let wi=wall.findIndex(t=>ids.has(t.id)||ids.has(t.id-1)||ids.has(t.id+1));
+    if(wi!==-1){let good=wall.splice(wi,1)[0],old=p.hand.pop();wall.unshift(old);p.hand.push(good);}
+    logMsg("⚡【"+p.name+"】剛腕ツモ発動！有効牌を引き寄せた！");
+  }
+  render();
+}
+function cpuAct(p){
+  if(p.riichi){discard(turn,p.hand.length-1);return;}
+  if(p.skillLeft>0&&Math.random()<.2){
+    if(p.char.id==="kuroe"){p.skillLeft--;faceDownMode=true;logMsg("🌑【"+p.name+"】伏せ牌発動！");}
+    else useSkill(turn);
+  }
   let c=Array(34).fill(0);p.hand.forEach(t=>c[t.id]++);
   let bi=0,ms=-999;
   p.hand.forEach((t,i)=>{
@@ -179,123 +245,114 @@ function cpuDiscard(p){
     if(t.id<27){let n=t.id%9;if(n>0&&c[t.id-1]>0)s-=15;if(n<8&&c[t.id+1]>0)s-=15;if(n===0||n===8)s+=5;}else s+=10;
     if(t.isRed)s-=10;if(s>ms){ms=s;bi=i;}
   });
-  discardTile(turn,bi);
+  discard(turn,bi);
 }
-function toggleFaceDownSkill(){if(players[turn].skillFaceDown<=0||players[turn].riichi)return;isFaceDownMode=!isFaceDownMode;renderTable();}
-function useRedDoraSkill(i){
-  let p=players[i];if(p.skillRedDora<=0)return;p.skillRedDora--;
-  let c=p.hand.filter(t=>!t.isRed).sort(()=>Math.random()-.5);
-  for(let k=0;k<Math.min(3,c.length);k++)c[k].isRed=true;
-  addLog("🔥【能力】"+p.name+"が「赤ドラ錬成」を使用！");renderTable();
-}
-function declareRiichi(){
+function doRiichi(){
   let p=players[turn];if(p.riichi||p.melds.length>0||p.score<1000)return;
-  p.riichi=true;p.score-=1000;addLog("⚡ "+p.name+" がリーチ宣言！");renderTable();
+  p.riichi=true;p.score-=1000;logMsg("⚡ "+p.name+" リーチ宣言！");render();
 }
-function discardTile(pi,ti){
-  if(pi!==turn||pendingCall)return;
+function discard(pi,ti){
+  if(pi!==turn||pending)return;
   let p=players[pi],t=p.hand.splice(ti,1)[0];
-  if(isFaceDownMode&&p.type==="人間"){p.skillFaceDown--;addLog("🌑【能力】"+p.name+"が「伏せ牌」で捨てた！（鳴き・ロン不可）");}
-  t.faceDown=isFaceDownMode;p.discards.push(t);p.hand.sort((a,b)=>a.id-b.id||(b.isRed-a.isRed));
+  if(faceDownMode&&p.type==="人間"){p.skillLeft--;logMsg("🌑【"+p.name+"】伏せ牌で捨てた！（鳴き・ロン不可）");}
+  t.faceDown=faceDownMode;p.discards.push(t);p.hand.sort((a,b)=>a.id-b.id||(b.isRed-a.isRed));
   if(t.faceDown){turn=(turn+1)%4;drawTurn();return;}
-  checkCallsAndRon(pi,t);
+  checkCalls(pi,t);
 }
-function checkCallsAndRon(di,t){
+function checkCalls(di,t){
   let o=[];
   for(let f=1;f<=3;f++){
     let i=(di+f)%4,p=players[i];
-    if(canWin([...p.hand,t],p.melds.length)){let r=evaluateHand(p,t,false);if(r)o.push({playerIdx:i,type:"RON",res:r});}
+    if(canWin([...p.hand,t],p.melds.length)){let r=evalHand(p,t,false);if(r)o.push({pi:i,type:"RON",res:r});}
     if(p.riichi)continue;
-    if(p.hand.filter(x=>x.id===t.id).length>=2)o.push({playerIdx:i,type:"PON"});
+    if(p.hand.filter(x=>x.id===t.id).length>=2)o.push({pi:i,type:"PON"});
     if(f===1&&t.id<27){
       let n=t.id%9,h=d=>p.hand.some(x=>x.id===t.id+d);
-      if(n>=2&&h(-2)&&h(-1))o.push({playerIdx:i,type:"CHII",pattern:[-2,-1]});
-      if(n>=1&&n<=7&&h(-1)&&h(1))o.push({playerIdx:i,type:"CHII",pattern:[-1,1]});
-      if(n<=6&&h(1)&&h(2))o.push({playerIdx:i,type:"CHII",pattern:[1,2]});
+      if(n>=2&&h(-2)&&h(-1))o.push({pi:i,type:"CHII",pat:[-2,-1]});
+      if(n>=1&&n<=7&&h(-1)&&h(1))o.push({pi:i,type:"CHII",pat:[-1,1]});
+      if(n<=6&&h(1)&&h(2))o.push({pi:i,type:"CHII",pat:[1,2]});
     }
   }
   if(o.length===0){turn=(di+1)%4;drawTurn();return;}
-  let cr=o.find(x=>x.type==="RON"&&players[x.playerIdx].type==="CPU");
-  if(cr){declareWin(cr.playerIdx,di,false,cr.res);return;}
-  let ho=o.filter(x=>players[x.playerIdx].type==="人間");
-  if(ho.length>0){pendingCall={discarderIdx:di,tile:t,humanOpts:ho};renderTable();return;}
-  let cp=o.find(x=>x.type==="PON"&&players[x.playerIdx].type==="CPU");
-  if(cp&&Math.random()<.3){executeMeld(cp.playerIdx,di,t,"PON");return;}
+  let cr=o.find(x=>x.type==="RON"&&players[x.pi].type==="CPU");
+  if(cr){doWin(cr.pi,di,false,cr.res);return;}
+  let ho=o.filter(x=>players[x.pi].type==="人間");
+  if(ho.length>0){pending={di:di,t:t,ho:ho};render();return;}
+  let cp=o.find(x=>x.type==="PON"&&players[x.pi].type==="CPU");
+  if(cp&&Math.random()<.3){doMeld(cp.pi,di,t,"PON");return;}
   turn=(di+1)%4;drawTurn();
 }
-function handleCallAction(oi){
-  if(!pendingCall)return;let{discarderIdx,tile,humanOpts}=pendingCall;pendingCall=null;
-  if(oi===-1){turn=(discarderIdx+1)%4;drawTurn();return;}
-  let o=humanOpts[oi];if(o.type==="RON"){declareWin(o.playerIdx,discarderIdx,false,o.res);return;}
-  executeMeld(o.playerIdx,discarderIdx,tile,o.type,o.pattern);
+function actCall(oi){
+  if(!pending)return;let{di,t,ho}=pending;pending=null;
+  if(oi===-1){turn=(di+1)%4;drawTurn();return;}
+  let o=ho[oi];if(o.type==="RON"){doWin(o.pi,di,false,o.res);return;}
+  doMeld(o.pi,di,t,o.type,o.pat);
 }
-function executeMeld(ci,di,t,ty,pat){
+function doMeld(ci,di,t,ty,pat){
   let c=players[ci];players[di].discards.pop();let m=[t];
-  if(ty==="PON"){for(let i=0;i<2;i++)m.push(c.hand.splice(c.hand.findIndex(x=>x.id===t.id),1)[0]);addLog("📢 "+c.name+" が「ポン」！");}
-  else{pat.forEach(d=>m.push(c.hand.splice(c.hand.findIndex(x=>x.id===t.id+d),1)[0]));m.sort((a,b)=>a.id-b.id);addLog("📢 "+c.name+" が「チー」！");}
-  c.melds.push({type:ty,tiles:m});turn=ci;renderTable();
-  if(c.type==="CPU")setTimeout(()=>cpuDiscard(c),550);
+  if(ty==="PON"){for(let i=0;i<2;i++)m.push(c.hand.splice(c.hand.findIndex(x=>x.id===t.id),1)[0]);logMsg("📢 "+c.name+" ポン！");}
+  else{pat.forEach(d=>m.push(c.hand.splice(c.hand.findIndex(x=>x.id===t.id+d),1)[0]));m.sort((a,b)=>a.id-b.id);logMsg("📢 "+c.name+" チー！");}
+  c.melds.push({type:ty,tiles:m});turn=ci;render();
+  if(c.type==="CPU")setTimeout(()=>cpuAct(c),550);
 }
-function declareWin(wi,li,ts,r){
-  isGameOver=true;let w=players[wi];
-  if(ts){let p=Math.ceil((r.points/3)/100)*100;players.forEach((x,i)=>{if(i!==wi){x.score-=p;w.score+=p;}});addLog("🎉【ツモ】"+w.name+"！ "+r.rankName+" ("+r.points+"点)");}
-  else{players[li].score-=r.points;w.score+=r.points;addLog("🎉【ロン】"+w.name+"！ "+r.rankName+" ("+r.points+"点)");}
-  showRoundResult(w.name+" の"+(ts?"ツモ":"ロン")+"アガリ！",r,w.seatWind===0);
+function doWin(wi,li,ts,r){
+  gameOver=true;let w=players[wi];
+  if(ts){let p=Math.ceil((r.points/3)/100)*100;players.forEach((x,i)=>{if(i!==wi){x.score-=p;w.score+=p;}});logMsg("🎉【ツモ】"+w.name+" "+r.rankName+"("+r.points+")");}
+  else{players[li].score-=r.points;w.score+=r.points;logMsg("🎉【ロン】"+w.name+" "+r.rankName+"("+r.points+")");}
+  showRes(w.name+" の"+(ts?"ツモ":"ロン")+"アガリ！",r,w.seatWind===0);
 }
-function endRoundDraw(){isGameOver=true;addLog("流局（山牌切れ）！");showRoundResult("流局（山牌切れ）",null,false);}
-function showRoundResult(t,r,dw){
-  renderTable();
-  let yh=r?'<div style="background:rgba(0,0,0,.45);padding:10px;border-radius:6px;margin:10px 0;"><div>'+r.yaku.join(" / ")+'</div><h2 style="color:#f1c40f;margin:8px 0;">'+r.han+'翻 '+r.rankName+'：'+r.points+'点</h2></div>':'<p>全員ノーテン扱いとして次の局へ進みます。</p>';
-  let sh=players.map(p=>'<div>'+WINDS[p.seatWind]+'家 '+p.name+': <strong>'+p.score+'点</strong></div>').join("");
-  document.getElementById("modal-content").innerHTML='<h2>'+t+'</h2>'+yh+'<div style="margin:15px 0;">'+sh+'</div><button class="btn-start" onclick="nextRound('+dw+')">次の局へ進む</button>';
-  document.getElementById("result-modal").style.display="flex";
+function endDraw(){gameOver=true;logMsg("流局（山牌切れ）");showRes("流局（山牌切れ）",null,false);}
+function showRes(t,r,dw){
+  render();
+  let yh=r?'<div style="background:rgba(0,0,0,.5);padding:10px;border-radius:8px;margin:10px 0;"><div>'+r.yaku.join(" / ")+'</div><h2 style="color:#f1c40f;margin:8px 0;">'+r.han+'翻 '+r.rankName+'：'+r.points+'点</h2></div>':'<p>全員ノーテン扱い</p>';
+  let sh=players.map(p=>'<div><span class="wind-badge">'+WINDS[p.seatWind]+'</span>'+p.name+': <strong>'+p.score+'点</strong></div>').join("");
+  document.getElementById("modal-body").innerHTML='<h2>'+t+'</h2>'+yh+'<div style="margin:15px 0;">'+sh+'</div><button class="btn-start" onclick="nextRnd('+dw+')">次の局へ</button>';
+  document.getElementById("modal").style.display="flex";
 }
-function nextRound(dw){
-  if(dw)honba++;else{roundIndex++;honba=0;}
-  if(roundIndex>=4||players.some(p=>p.score<0)){
+function nextRnd(dw){
+  if(dw)honba++;else{roundIdx++;honba=0;}
+  if(roundIdx>=4||players.some(p=>p.score<0)){
     let s=[...players].sort((a,b)=>b.score-a.score);
-    document.getElementById("modal-content").innerHTML='<h2>🏆 終局・最終結果 🏆</h2>'+s.map((p,i)=>'<p style="font-size:18px;">'+(i+1)+'位：'+p.name+' — <strong>'+p.score+'点</strong></p>').join("")+'<button class="btn-start" onclick="location.reload()">タイトルに戻る</button>';
+    document.getElementById("modal-body").innerHTML='<h2>🏆 終局結果 🏆</h2>'+s.map((p,i)=>'<p style="font-size:18px;">'+(i+1)+'位：'+p.name+' — <strong>'+p.score+'点</strong></p>').join("")+'<button class="btn-start" onclick="location.reload()">タイトルへ</button>';
     return;
   }startRound();
 }
-function renderTable(wr=null,cr=false){
-  document.getElementById("round-label").innerText="東"+(roundIndex+1)+"局";
-  document.getElementById("honba-count").innerText=honba;
-  document.getElementById("wall-count").innerText=wall.length;
-  document.getElementById("dora-indicator").innerHTML=doraIndicator?'<span class="tile river-tile '+(doraIndicator.isRed?'red-dora':'')+'">'+doraIndicator.text+'</span>':"";
-  const it=i=>(turn===i&&!pendingCall);
-  document.getElementById("center-box").innerHTML=
-    '<div class="c-score '+(it(2)?'active':'')+'">'+WINDS[players[2].seatWind]+' '+players[2].score+'</div>'+
-    '<div class="c-mid"><div class="c-score '+(it(3)?'active':'')+'">'+WINDS[players[3].seatWind]+'<br>'+players[3].score+'</div><div class="c-score '+(it(1)?'active':'')+'">'+WINDS[players[1].seatWind]+'<br>'+players[1].score+'</div></div>'+
-    '<div class="c-score '+(it(0)?'active':'')+'">'+WINDS[players[0].seatWind]+' '+players[0].score+'</div>';
+function render(wr=null,cr=false){
+  document.getElementById("round-txt").innerText="東"+(roundIdx+1)+"局";
+  document.getElementById("honba-txt").innerText=honba;
+  document.getElementById("wall-txt").innerText=wall.length;
+  document.getElementById("dora-box").innerHTML=doraInd?'<span class="tile sm '+(doraInd.isRed?'red':'')+'">'+doraInd.text+'</span>':"";
+  const it=i=>(turn===i&&!pending),cell=i=>'<div class="comp-cell '+(it(i)?'active':'')+'"><span class="wind-badge">'+WINDS[players[i].seatWind]+'</span>'+players[i].score+'</div>';
+  document.getElementById("compass").innerHTML=cell(2)+'<div class="comp-row">'+cell(3)+cell(1)+'</div>'+cell(0);
   players.forEach((p,i)=>{
-    document.getElementById("river-"+i).innerHTML=p.discards.map(t=>t.faceDown?'<div class="tile river-tile face-down" title="伏せ牌"></div>':'<div class="tile river-tile '+(t.isRed?'red-dora':'')+'">'+t.text+'</div>').join("");
+    document.getElementById("river-"+i).innerHTML=p.discards.map(t=>t.faceDown?'<div class="tile sm facedown"></div>':'<div class="tile sm '+(t.isRed?'red':'')+'">'+t.text+'</div>').join("");
   });
+  let seeAll=players[0].clairvoyance||gameOver;
   [1,2,3].forEach(i=>{
-    const p=players[i],sd=(i===1||i===3),tc=sd?"opp-side":"opp-top",rc=sd?"hand-col":"hand-row";
-    let hh=p.hand.map(t=>(p.type==="人間"||isGameOver)?'<div class="tile '+tc+' '+(t.isRed?'red-dora':'')+'">'+t.text+'</div>':'<div class="tile '+tc+' face-down"></div>').join("");
-    let mh=p.melds.map(m=>'<div class="'+rc+'">'+m.tiles.map(t=>'<div class="tile '+tc+' '+(t.isRed?'red-dora':'')+'">'+t.text+'</div>').join("")+'</div>').join("");
-    document.getElementById("seat-"+i).innerHTML='<div class="player-tag '+(it(i)?'turn':'')+'">'+WINDS[p.seatWind]+':'+p.name+(p.riichi?'<span class="riichi-badge">リーチ</span>':'')+'</div><div class="hand-container" style="flex-direction:'+(sd?'column':'row')+'"><div class="'+rc+'">'+hh+'</div>'+(mh?'<div class="melds-row" style="flex-direction:'+(sd?'column':'row')+'">'+mh+'</div>':'')+'</div>';
+    const p=players[i],sd=(i===1||i===3),tc=sd?"side-t":"top-t",rc=sd?"tiles-v":"tiles-h";
+    let hh=p.hand.map(t=>(seeAll||p.type==="人間")?'<div class="tile '+tc+' '+(t.isRed?'red':'')+'">'+t.text+'</div>':'<div class="tile '+tc+' back"></div>').join("");
+    let mh=p.melds.map(m=>'<div class="'+rc+'">'+m.tiles.map(t=>'<div class="tile '+tc+' '+(t.isRed?'red':'')+'">'+t.text+'</div>').join("")+'</div>').join("");
+    document.getElementById("seat-"+i).innerHTML='<div class="p-plate '+(it(i)?'active':'')+'"><span class="wind-badge">'+WINDS[p.seatWind]+'</span>'+p.name+(p.riichi?'<span class="riichi-stick">リーチ</span>':'')+'</div><div class="hand-area" style="flex-direction:'+(sd?'column':'row')+'"><div class="'+rc+'">'+hh+'</div>'+(mh?'<div class="melds-box" style="flex-direction:'+(sd?'column':'row')+'">'+mh+'</div>':'')+'</div>';
   });
   const me=players[0];let ah="";
-  if(pendingCall){
-    pendingCall.humanOpts.forEach((o,i)=>{
-      if(o.type==="RON")ah+='<button class="btn-win" onclick="handleCallAction('+i+')">🔥 ロン！('+o.res.points+'点)</button>';
-      else if(o.type==="PON")ah+='<button class="btn-action" onclick="handleCallAction('+i+')">ポン</button>';
-      else if(o.type==="CHII")ah+='<button class="btn-action" onclick="handleCallAction('+i+')">チー('+o.pattern.map(d=>getTileText(pendingCall.tile.id+d)).join("")+')</button>';
+  if(pending){
+    pending.ho.forEach((o,i)=>{
+      if(o.type==="RON")ah+='<button class="btn-win" onclick="actCall('+i+')">🔥 ロン('+o.res.points+'点)</button>';
+      else if(o.type==="PON")ah+='<button class="btn-act" onclick="actCall('+i+')">ポン</button>';
+      else if(o.type==="CHII")ah+='<button class="btn-act" onclick="actCall('+i+')">チー('+o.pat.map(d=>getTxt(pending.t.id+d)).join("")+')</button>';
     });
-    ah+='<button class="btn-pass" onclick="handleCallAction(-1)">スルー</button>';
-  }else if(it(0)&&me.type==="人間"&&!isGameOver){
-    if(wr)ah+='<button class="btn-win" onclick="declareWin(0,null,true,currentWinRes)">🔥 ツモアガリ！('+wr.points+'点)</button>';
-    if(cr)ah+='<button class="btn-action" onclick="declareRiichi()">⚡ リーチ</button>';
+    ah+='<button class="btn-pass" onclick="actCall(-1)">スルー</button>';
+  }else if(it(0)&&!gameOver){
+    if(wr)ah+='<button class="btn-win" onclick="doWin(0,null,true,winCache)">🔥 ツモ('+wr.points+'点)</button>';
+    if(cr)ah+='<button class="btn-act" onclick="doRiichi()">⚡ リーチ</button>';
   }
-  let sh=(it(0)&&me.type==="人間"&&!isGameOver)?'<button class="btn-skill '+(isFaceDownMode?'active':'')+'" onclick="toggleFaceDownSkill()" '+(me.skillFaceDown<=0||me.riichi?'disabled':'')+'>🌑 伏せ牌捨てる(残'+me.skillFaceDown+')</button><button class="btn-skill" onclick="useRedDoraSkill(0)" '+(me.skillRedDora<=0?'disabled':'')+'>🔥 手牌3枚を赤ドラ化(残'+me.skillRedDora+')</button>':"";
+  let sh=(it(0)&&!gameOver)?'<button class="btn-sk '+(faceDownMode?'on':'')+'" onclick="useSkill(0)" '+(me.skillLeft<=0||me.riichi?'disabled':'')+'>'+me.char.skill+' (残'+me.skillLeft+')</button>':"";
   let myH=me.hand.map((t,ti)=>{
-    let rc=t.isRed?"red-dora":"",ok=(it(0)&&me.type==="人間"&&!isGameOver&&(!me.riichi||ti===me.hand.length-1));
-    return ok?'<div class="tile clickable '+rc+'" onclick="discardTile(0,'+ti+')">'+t.text+'</div>':'<div class="tile '+rc+'">'+t.text+'</div>';
+    let rc=t.isRed?"red":"",ok=(it(0)&&!gameOver&&(!me.riichi||ti===me.hand.length-1));
+    return ok?'<div class="tile clickable '+rc+'" onclick="discard('+0+','+ti+')">'+t.text+'</div>':'<div class="tile '+rc+'">'+t.text+'</div>';
   }).join("");
-  let myM=me.melds.map(m=>'<div class="hand-row">'+m.tiles.map(t=>'<div class="tile '+(t.isRed?'red-dora':'')+'">'+t.text+'</div>').join("")+'</div>').join("");
-document.getElementById("seat-0").innerHTML=''+ah+''+sh+''+WINDS[me.seatWind]+':'+me.name+(me.riichi?'リーチ':'')+''+myH+''+(myM?''+myM+'':'')+'';
+  let myM=me.melds.map(m=>'<div class="tiles-h">'+m.tiles.map(t=>'<div class="tile '+(t.isRed?'red':'')+'">'+t.text+'</div>').join("")+'</div>').join("");
+  document.getElementById("seat-0").innerHTML='<div class="ctrl-bar"><div class="btn-row">'+ah+'</div><div class="btn-row">'+sh+'</div></div><div class="p-plate '+(it(0)?'active':'')+'"><span class="wind-badge">'+WINDS[me.seatWind]+'</span>'+me.name+(me.riichi?'<span class="riichi-stick">リーチ</span>':'')+'</div><div class="hand-area"><div class="tiles-h">'+myH+'</div>'+(myM?'<div class="melds-box">'+myM+'</div>':'')+'</div>';
 }
 renderLobby();
 </script>
