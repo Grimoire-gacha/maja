@@ -106,7 +106,6 @@ function getTileSVG(id, isRed) {
     if (n === 1) {
       return `<svg viewBox="0 0 60 80"><circle cx="30" cy="42" r="18" fill="${c}"/><circle cx="30" cy="42" r="10" fill="#f1c40f"/><text x="30" y="48" text-anchor="middle" font-size="18" font-weight="bold" fill="${redCol}">鳥</text></svg>`;
     }
-    const cols = n <= 3 ? [30] :;
     let bars = "";
     for (let i = 0; i < n; i++) {
       let x = n <= 3 ? 30 : (i % 2 === 0 ? 20 : 40);
